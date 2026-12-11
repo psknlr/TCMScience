@@ -243,7 +243,9 @@ client followed an https redirect to plain http and the call was answered there.
 
 After a server upgrade, review again. Until then, a changed tool is refused with the change
 named. Install the SDK with the `mcp` extra: `pip install -e "BioScience-Harness[mcp]"`
-(`mcp>=1.29,<3`). On its own the extra resolves to the latest 2.x. Installed beside BioMCP
+(`mcp>=1.29,<3`). The extra includes `httpx[socks]` so an environment with a SOCKS
+proxy can initialise the HTTP transport, including for local services in `NO_PROXY`.
+On its own the extra resolves to the latest 2.x. Installed beside BioMCP
 or ToolUniverse, which require `mcp<2`, it resolves to 1.x. To choose a major, add
 `"mcp<2"` or `"mcp>=2.2,<3"` to the install line.
 

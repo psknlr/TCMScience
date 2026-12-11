@@ -58,7 +58,9 @@ admet = ["rdkit>=2023.9", "scikit-learn>=1.3", "numpy>=2.0"]
 # MCP servers (bioagent.mcp): the official Python SDK, 1.x or 2.x; the transport refuses a
 # later major. BioMCP and ToolUniverse pin mcp<2 themselves, so an installation with
 # either resolves to 1.x.
-mcp = ["mcp>=1.29,<3"]
+# HTTPX builds the configured proxy transports at client creation, even for loopback
+# fixtures. Install its SOCKS support so ALL_PROXY works without changing routing.
+mcp = ["mcp>=1.29,<3", "httpx[socks]"]
 # The reviewed ToolUniverse tools (bioagent.providers.tooluniverse). Pinned to the release
 # registry/tooluniverse_allowlist.yaml was reviewed against: any other release quarantines
 # every tool until a person re-reviews it, so a looser pin would install nothing usable.
