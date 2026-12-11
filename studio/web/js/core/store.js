@@ -165,6 +165,24 @@ class IDBBackend {
     });
   }
 
+  // Check the parent and use insert-only semantics in one transaction, even across tabs.
+  async restoreFile(rec) {
+    try {
+      await this.#run(["projects", "files"], "readwrite", (tx) => new Promise((resolve, reject) => {
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(tx.error || new Error("transaction aborted"));
+        const project = tx.objectStore("projects").getKey(rec.projectId);
+        project.onsuccess = () => {
+          if (project.result === undefined) { reject(new Error(`no project ${rec.projectId}`)); return; }
+          try { tx.objectStore("files").add(rec); } catch (err) { reject(err); tx.abort(); }
+        };
+      }));
+    } catch (err) {
+      if (err?.name === "ConstraintError") throw new Error(`file ${rec.id} is already there`);
+      throw err;
+    }
+  }
+
   clear() {
     return this.#run(STORES, "readwrite", (tx) => new Promise((resolve, reject) => {
       tx.oncomplete = () => resolve();
@@ -210,6 +228,12 @@ class MemoryBackend {
       } else this.data[o.store].delete(o.delete);
     }
     return patched;
+  }
+
+  async restoreFile(rec) {
+    if (!this.data.projects.has(rec.projectId)) throw new Error(`no project ${rec.projectId}`);
+    if (this.data.files.has(rec.id)) throw new Error(`file ${rec.id} is already there`);
+    this.data.files.set(rec.id, clone(rec));
   }
 
   async clear() {
@@ -435,8 +459,7 @@ export class Store {
         if (!rec || typeof rec !== "object" || !rec.id || !rec.projectId || !rec.blob || typeof rec.blob.arrayBuffer !== "function") {
           throw new TypeError("files.restore needs the removed file's record");
         }
-        if (await b.get("files", rec.id)) throw new Error(`file ${rec.id} is already there`);
-        await b.bulk([{ store: "files", put: rec }]);
+        await b.restoreFile(rec);
         return rec;
       },
     };
@@ -522,8 +545,9 @@ export class Store {
     for (const f of doc.files || []) {
       const bytes = f.data ? base64ToBytes(f.data) : new Uint8Array();
       const sha = await sha256Hex(bytes);
-      if (f.sha256 && sha !== f.sha256) throw new Error(`file ${f.name}: content does not match its sha256 (${f.sha256.slice(0, 12)}…); nothing was imported`);
-      const { data, ...meta } = f;
+      if (sha !== f.sha256) throw new Error(`file ${f.name}: missing or mismatched sha256; nothing was imported`);
+      // A runner upload belongs to the original project on that runner. The copy can be sent afresh.
+      const { data, runnerUploadId, ...meta } = f;
       fileRecs.push({ ...meta, id: map(f.id), projectId: project.id, sha256: sha, bytes: bytes.length, blob: new Blob([bytes], { type: f.type || "application/octet-stream" }) });
     }
     for (const c of doc.conversations || []) {

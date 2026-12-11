@@ -174,7 +174,7 @@ class JobConflict(JobError):
 
 class Uploads:
     """Files the page sent, at ``<root>/<id>/<name>`` with ``meta.json``. Ids are random;
-    the same bytes under the same name are stored once."""
+    the same bytes under the same name are stored once per project."""
 
     MAX_BYTES = 4 * 2**30
 
@@ -188,7 +188,19 @@ class Uploads:
         name = (name or "").replace("\\", "/").split("/")[-1].strip()
         name = re.sub(r"[\x00-\x1f\x7f]", "", name)
         name = name.lstrip(".") or "upload.bin"
-        return name[:200]
+        return name if len(name) <= 200 else name[:160] + name[-40:]
+
+    @staticmethod
+    def _payload(folder: Path, name: str) -> Path:
+        # Metadata and the payload share a directory. Keep the user-facing name
+        # separate from the disk name, including on case-insensitive filesystems.
+        if name.rstrip(". ").casefold() == "meta.json":
+            return folder / "upload.json"
+        raw = name.encode("utf-8")
+        if len(raw) > 255:
+            # Preserve compound extensions and never cut a UTF-8 character in half.
+            return folder / ("upload-" + raw[-240:].decode("utf-8", "ignore"))
+        return folder / name
 
     def save(self, stream: BinaryIO, length: int, name: str, media: str = "",
              project_id: str | None = None) -> tuple[dict[str, Any], bool]:
@@ -197,6 +209,7 @@ class Uploads:
         if length < 0 or length > self.MAX_BYTES:
             raise ValueError(f"an upload is at most {self.MAX_BYTES // 2**30} GB")
         name = self.safe_name(name)
+        project = str(project_id)[:200] if project_id else None
         tmp_dir = self.root / ".incoming"
         tmp_dir.mkdir(exist_ok=True)
         tmp = tmp_dir / secrets.token_hex(8)
@@ -216,21 +229,25 @@ class Uploads:
             sha = digest.hexdigest()
             with self._lock:
                 for meta in self._all():
-                    if meta.get("sha256") == sha and meta.get("name") == name and \
-                            (self.root / meta["id"] / name).is_file():
-                        tmp.unlink(missing_ok=True)
+                    if (meta.get("sha256") == sha and meta.get("name") == name
+                            and meta.get("project_id") == project
+                            and self._payload(self.root / meta["id"], name).is_file()):
                         return meta, False
                 upload_id = f"u_{secrets.token_hex(8)}"
                 folder = self.root / upload_id
                 folder.mkdir()
-                os.replace(tmp, folder / name)
-                meta = {"id": upload_id, "name": name, "bytes": received, "sha256": sha,
-                        "media_type": (media or "").split(";")[0].strip()
-                        if media and media != "application/octet-stream" else media_type(name),
-                        "created_at": _iso(_now())}
-                if project_id:
-                    meta["project_id"] = str(project_id)[:200]
-                _write_json(folder / "meta.json", meta)
+                try:
+                    os.replace(tmp, self._payload(folder, name))
+                    meta = {"id": upload_id, "name": name, "bytes": received, "sha256": sha,
+                            "media_type": (media or "").split(";")[0].strip()
+                            if media and media != "application/octet-stream" else media_type(name),
+                            "created_at": _iso(_now()), "created_ns": time.time_ns()}
+                    if project:
+                        meta["project_id"] = project
+                    _write_json(folder / "meta.json", meta)
+                except Exception:
+                    shutil.rmtree(folder, ignore_errors=True)
+                    raise
                 return meta, True
         finally:
             tmp.unlink(missing_ok=True)
@@ -245,7 +262,8 @@ class Uploads:
         return out
 
     def list(self) -> list[dict[str, Any]]:
-        return sorted(self._all(), key=lambda m: m.get("created_at") or "", reverse=True)
+        return sorted(self._all(), key=lambda m: (m.get("created_at") or "", m.get("created_ns", 0)),
+                      reverse=True)
 
     def get(self, upload_id: str) -> dict[str, Any] | None:
         if not _UPLOAD_ID.match(upload_id or ""):
@@ -257,15 +275,15 @@ class Uploads:
         meta = self.get(upload_id)
         if meta is None:
             return None
-        p = self.root / upload_id / str(meta["name"])
+        p = self._payload(self.root / upload_id, str(meta["name"]))
         return p if p.is_file() else None
 
     def by_name(self, name: str, project_id: str | None = None) -> dict[str, Any] | None:
-        """The newest upload with this file name (this project's first)."""
+        """Prefer this project, then legacy uploads without a project. Never guess another project."""
         found = [m for m in self.list() if m.get("name") == name]
         if project_id:
             mine = [m for m in found if m.get("project_id") == project_id]
-            found = mine or found
+            found = mine or [m for m in found if not m.get("project_id")]
         return found[0] if found else None
 
     def delete(self, upload_id: str) -> bool:

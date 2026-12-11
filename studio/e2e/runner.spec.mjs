@@ -219,13 +219,23 @@ test("a project file with a Chinese name goes to the runner with its name and ha
   let db = await readDb(page);
   const rec = db.files.find((f) => f.name === "样本表.csv");
   expect(rec.runnerUploadId).toBe(up.id);
+  expect(up.project_id).toBe(rec.projectId);
   expect(db.projects.find((p) => p.name === "E2E 文件").approvals["*"]).toBe("project");
 
   // a second file of the project goes without asking again
   await page.locator("input[type=file]:not([aria-hidden])").first().setInputFiles({ name: "计数.tsv", mimeType: "text/tab-separated-values", buffer: Buffer.from("gene\tS1\nA\t1\n", "utf8") });
   const second = page.locator(".file-row").filter({ hasText: "计数.tsv" });
   await expect(second).toBeVisible();
-  await second.getByRole("button", { name: "发送到本机 Runner" }).click();
+  const sendFile = second.getByRole("button", { name: "发送到本机 Runner" });
+  // A successful HTTP status alone must never mark this file as available on the runner.
+  await page.route("**/api/uploads", (route) => route.fulfill({
+    status: 201, json: { id: "u_wrong", sha256: "0".repeat(64) },
+  }), { times: 1 });
+  await sendFile.click();
+  await expect(page.locator(".toast").filter({ hasText: "无法核对 Runner" })).toBeVisible();
+  expect((await readDb(page)).files.find((f) => f.name === "计数.tsv").runnerUploadId).toBeUndefined();
+  await expect(second).not.toContainText("浏览器 + 本机 Runner");
+  await sendFile.click();
   await expect(second).toContainText("浏览器 + 本机 Runner");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   db = await readDb(page);

@@ -265,3 +265,39 @@ test("clearAll deletes everything", async () => {
   await s.clearAll();
   assert.deepEqual(await s.projects.list({ archived: null }), []);
 });
+
+test("Undo is atomic across tabs and cannot put a file back into a removed project", async () => {
+  const indexedDB = new IDBFactory();
+  const first = await openStore({ indexedDB });
+  const second = await openStore({ indexedDB });
+  const memory = await openStore({ memory: true });
+  for (const [s, other] of [[first, second], [memory, memory]]) {
+    const p = await s.projects.create({ name: "P" });
+    const f = await s.files.add(p.id, new Blob(["x"]), { name: "x.csv" });
+    await s.files.remove(f.id);
+    const attempts = await Promise.allSettled([s.files.restore(f), other.files.restore(f)]);
+    assert.equal(attempts.filter((r) => r.status === "fulfilled").length, 1);
+    assert.match(attempts.find((r) => r.status === "rejected").reason.message, /already there/);
+    await s.projects.remove(p.id);
+    await assert.rejects(other.files.restore(f), /no project/);
+    assert.deepEqual(await s.files.list(p.id), []);
+  }
+  first.close();
+  second.close();
+});
+
+test("import requires the file digest and detaches the old runner's upload id", async () => {
+  const s = await fresh();
+  const p = await s.projects.create({ name: "P" });
+  const f = await s.files.add(p.id, new Blob([]), { name: "empty.csv", runnerUploadId: "u_old" });
+  const blob = await s.exportProject(p.id);
+  const id = await s.importProject(blob);
+  const [copied] = await s.files.list(id);
+  assert.equal(copied.runnerUploadId, undefined);
+  assert.equal(copied.sha256, f.sha256);
+  assert.equal((await s.files.get(f.id)).runnerUploadId, "u_old");
+  const doc = JSON.parse(await blob.text());
+  delete doc.files[0].sha256;
+  await assert.rejects(s.importProject(JSON.stringify(doc)), /sha256/);
+  assert.equal((await s.projects.list()).length, 2);
+});

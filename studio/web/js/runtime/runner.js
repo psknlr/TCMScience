@@ -262,13 +262,14 @@ export class RunnerRuntime {
    * Upload a File or Blob (raw body, streamed by the browser) with progress: onProgress({loaded, total, fraction}).
    * The name goes in X-Filename, percent-encoded UTF-8 (HTTP headers cannot carry Chinese as is).
    */
-  upload(file, { onProgress, signal, name } = {}) {
+  upload(file, { onProgress, signal, name, projectId } = {}) {
     const XHR = this._XHR;
     if (!XHR) return Promise.reject(new RunnerError("uploads need XMLHttpRequest", { code: "unsupported" }));
     return new Promise((resolve, reject) => {
       const xhr = new XHR();
       xhr.open("POST", `${this.url}/api/uploads`);
       xhr.setRequestHeader("X-Filename", encodeURIComponent(name || file.name || "upload.bin"));
+      if (projectId) xhr.setRequestHeader("X-Project-Id", projectId);
       xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
       if (this.token) xhr.setRequestHeader("X-TCM-Token", this.token);
       if (xhr.upload && onProgress) {

@@ -273,11 +273,12 @@ test("upload: raw body with the name percent-encoded, the token, and progress", 
   const r = new RunnerRuntime({ token: "tok", XMLHttpRequest: FakeXHR });
   const progress = [];
   const blob = new Blob(["a,b\n1,2\n"], { type: "text/csv" });
-  const res = await r.upload(blob, { name: "数据.csv", onProgress: (p) => progress.push(p.fraction) });
+  const res = await r.upload(blob, { name: "数据.csv", projectId: "p1", onProgress: (p) => progress.push(p.fraction) });
   assert.equal(res.id, "u_1");
   const x = xhrs[0];
   assert.deepEqual([x.method, x.url], ["POST", "http://127.0.0.1:8765/api/uploads"]);
   assert.equal(x.headers["X-Filename"], "%E6%95%B0%E6%8D%AE.csv");
+  assert.equal(x.headers["X-Project-Id"], "p1");
   assert.equal(x.headers["Content-Type"], "text/csv");
   assert.equal(x.headers["X-TCM-Token"], "tok");
   assert.equal(x.body, blob);
@@ -333,7 +334,16 @@ test("pair() validates the address and resets the status", () => {
 
 // Chrome opens at most six HTTP/1.1 connections to one host, across its tabs: one event stream per open job card would
 // starve every other request to the runner (tool calls, cancel) once six jobs were open.
-test("job events: open jobs share one poll; only one holds an event stream, and a freed stream goes to a running job", async () => {
+// A round polls followers serially. On a busy test host even the first round can take longer than 40 ms.
+async function waitForPoll(predicate) {
+  const deadline = Date.now() + 3000;
+  while (!predicate()) {
+    assert.ok(Date.now() < deadline, "job poll did not deliver the expected event");
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+}
+
+test("job events: open jobs share one poll; only one holds an event stream, and a freed stream goes to a running job", async (t) => {
   const sources = [];
   class FakeES {
     constructor(url) { this.url = url; this.listeners = {}; this.readyState = 1; this.closed = false; sources.push(this); }
@@ -355,6 +365,7 @@ test("job events: open jobs share one poll; only one holds an event stream, and 
   });
   const routes = Object.fromEntries(["j_1", "j_2", "j_3", "j_4", "j_5", "j_6", "j_x"].map((id) => [`GET /api/jobs/${id}`, route]));
   const r = new RunnerRuntime({ token: "tok", EventSource: FakeES, fetch: runnerServer({ routes }), jobPollMs: 5 });
+  t.after(() => r.stop());
   const got = {};
   const closes = {};
   for (const id of Object.keys(states)) {
@@ -364,20 +375,20 @@ test("job events: open jobs share one poll; only one holds an event stream, and 
   const settle = (ms = 40) => new Promise((res) => setTimeout(res, ms));
   assert.equal(sources.length, 1, "one stream, not six");
   assert.match(sources[0].url, /\/api\/jobs\/j_1\/events\?token=tok$/);
-  await settle();
+  await waitForPoll(() => got.j_6.length);
   assert.equal(sources.length, 1, "queued jobs are polled, not streamed");
   assert.equal(maxInflight, 1, "the poll asks one job at a time");
   assert.deepEqual(got.j_2.map((e) => [e.type, e.data.state]), [["state", "queued"]], "a state is reported once, when it changes");
   assert.deepEqual(got.j_1.map((e) => [e.type, e.data.state]), [["state", "running"]], "the streamed job is polled too: its card moves even when its stream holds events back");
   // a polled job that ends is reported done and is no longer polled
   states.j_3 = "succeeded";
-  await settle();
+  await waitForPoll(() => got.j_3.some((e) => e.type === "done"));
   assert.deepEqual(got.j_3.map((e) => [e.type, e.data.state]), [["state", "queued"], ["done", "succeeded"]]);
   // the streamed job ends: its slot goes to the job that is now running
   states.j_2 = "running";
   sources[0].fire("done", { state: "succeeded" });
   assert.equal(sources[0].closed, true);
-  await settle();
+  await waitForPoll(() => sources.length >= 2);
   assert.equal(sources.length, 2);
   assert.match(sources[1].url, /\/api\/jobs\/j_2\/events/);
   assert.equal(got.j_2.filter((e) => e.type === "state").at(-1).data.state, "running");
@@ -386,7 +397,7 @@ test("job events: open jobs share one poll; only one holds an event stream, and 
   // a job the runner does not know is an error, and is dropped
   const errs = [];
   r.jobs.events("j_x", (e) => errs.push(e.type));
-  await settle();
+  await waitForPoll(() => errs.length);
   assert.deepEqual(errs, ["error"]);
   // closing every follower stops the poll
   for (const close of Object.values(closes)) close();
@@ -398,17 +409,18 @@ test("job events: open jobs share one poll; only one holds an event stream, and 
   assert.equal(sources[1].closed, true);
 });
 
-test("job events without EventSource: the poll alone reports state and the end; stop() ends it", async () => {
+test("job events without EventSource: the poll alone reports state and the end; stop() ends it", async (t) => {
   let state = "running";
   const routes = { "GET /api/jobs/j_9": () => json({ id: "j_9", state, progress: { fraction: state === "running" ? 0.5 : 1 } }) };
   const r = new RunnerRuntime({ token: "tok", EventSource: null, fetch: runnerServer({ routes }), jobPollMs: 5 });
   const got = [];
+  t.after(() => r.stop());
   r.jobs.events("j_9", (e) => got.push(e));
-  await new Promise((res) => setTimeout(res, 20));
+  await waitForPoll(() => got.length);
   assert.deepEqual(got.map((e) => e.type), ["state"]);
   assert.equal(got[0].data.progress.fraction, 0.5);
   state = "failed";
-  await new Promise((res) => setTimeout(res, 20));
+  await waitForPoll(() => got.some((e) => e.type === "done"));
   assert.deepEqual(got.map((e) => e.type), ["state", "done"]);
   const r2 = new RunnerRuntime({ token: "tok", EventSource: null, fetch: runnerServer({ routes }), jobPollMs: 5 });
   r2.jobs.events("j_9", () => {});

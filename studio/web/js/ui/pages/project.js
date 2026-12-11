@@ -200,8 +200,10 @@ function knowledgeRow(app, p, f, refresh) {
       const bar = progressBar({ value: 0, label: t("ui.knowledge.uploading") });
       fill(progress, bar);
       try {
-        const res = await app.runtimes.runner.upload(f.blob, { name: f.name, onProgress: (ev) => bar.set(ev.fraction ?? null) });
-        if (res.sha256 && res.sha256 !== f.sha256) toast(t("ui.knowledge.hash_mismatch"), { tone: "warn" });
+        const res = await app.runtimes.runner.upload(f.blob, { name: f.name, projectId: p.id, onProgress: (ev) => bar.set(ev.fraction ?? null) });
+        if (!res?.id || res.sha256 !== f.sha256 || (res.project_id && res.project_id !== p.id)) {
+          throw new Error(t("ui.knowledge.hash_mismatch"));
+        }
         await app.store.files.update(f.id, { runnerUploadId: res.id });
         toast(t("ui.knowledge.sent", { name: f.name }), { tone: "ok" });
       } catch (err) { toast(err?.message || String(err), { tone: "warn" }); }
