@@ -79,7 +79,7 @@ export class Telemetry {
     this.flushing = null;
     this.hold = { events: 0, records: 0 }; // until when the site asked to wait (Retry-After), per endpoint
     this.memory = { records: null, visit: null }; // what storage would not keep
-    this.endedTurns = new Set();
+    this.turnLocks = new Map();
     // each page its own tab id; the last page of this tab (sessionStorage) is whose outbox it may take over
     const previous = storage.get(TAB_KEY, "session");
     this.tab = uuid();
@@ -549,12 +549,10 @@ export class Telemetry {
       this.#turns((m) => ({ ...m, [marker.id]: { ...marker, beat: this.now(), tab: this.tab } }));
       const locks = this.#lockApi();
       if (locks) {
-        this.locks ||= new Map();
-        locks.request(`${LOCK_PREFIX}${marker.id}`, () => new Promise((release) => {
-          // the turn may have ended before the lock was granted: let it go at once
-          if (this.endedTurns.has(marker.id)) release();
-          else this.locks.set(marker.id, release);
-        })).catch(() => {});
+        // Set up the release before requesting the lock. A delayed grant then receives an
+        // already resolved promise even if many other turns finished while it was waiting.
+        const untilEnd = new Promise((release) => this.turnLocks.set(marker.id, release));
+        locks.request(`${LOCK_PREFIX}${marker.id}`, () => untilEnd).catch(() => {});
       }
     } catch { /* not tracked */ }
   }
@@ -566,11 +564,9 @@ export class Telemetry {
   turnEnded(id) {
     try {
       this.#turns((m) => { delete m[id]; return m; });
-      this.endedTurns.add(id);
-      if (this.endedTurns.size > 500) this.endedTurns.clear();
-      this.locks?.get(id)?.();
-      this.locks?.delete(id);
     } catch { /* not tracked */ }
+    this.turnLocks.get(id)?.();
+    this.turnLocks.delete(id);
   }
 
   /** Run `fn` (the recovery of cut-off turns) in one tab at a time, so that two pages restored together do not both
@@ -582,7 +578,7 @@ export class Telemetry {
   }
 
   #lockApi() {
-    const locks = this.nav?.locks ?? globalThis.navigator?.locks;
+    const locks = (this.nav ?? globalThis.navigator)?.locks;
     return locks && typeof locks.request === "function" && typeof locks.query === "function" ? locks : null;
   }
 

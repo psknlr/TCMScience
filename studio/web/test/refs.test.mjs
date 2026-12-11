@@ -101,3 +101,12 @@ test("what counts as a reference, and which results offer data", () => {
   assert.equal(refData({ status: "succeeded", result: 42 }), undefined);
   assert.equal(refData(null), undefined);
 });
+
+test("invalid reference options never silently select or deduplicate data", () => {
+  assert.match(resolve({ x: { $ref: 1 } }).error, /result reference/);
+  assert.match(resolve({ x: { $ref: "R1", path: [] } }).error, /path/);
+  assert.match(resolve({ x: { $ref: "R2", unique: "false" } }).error, /unique/);
+  assert.match(resolve({ x: { $ref: "R1", field: ".", path: "targets" } }).error, /field/);
+  assert.deepEqual(resolve({ x: { $ref: "R1", path: "/targets[1]/symbol" } }).args, { x: "PPARG" });
+  assert.deepEqual(resolve({ x: { $ref: "R2", path: "Result[0].score" } }).args, { x: "0.99" });
+});

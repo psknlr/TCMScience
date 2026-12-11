@@ -720,3 +720,19 @@ test("the reference line goes under a result's own first line, which stays first
   assert.ok(failed.startsWith("tcm_herb → native.tcm_herb: failed\n") && !/Ref: R/.test(failed));
   assert.deepEqual(res.toolMessages.map((m) => m.ref), ["R1", undefined]);
 });
+
+test("JSON-encoded call_tool arguments resolve references before dispatch and keep the original wire text", async () => {
+  const args = (ref) => ({ tool: "native.reverse_complement", arguments: JSON.stringify({ subject: { $ref: ref, path: "items" } }) });
+  const llm = scriptedLLM([
+    openaiStep({ calls: [{ id: "a", name: "call_tool", args: args("R1") }, { id: "b", name: "call_tool", args: args("R9") }] }),
+    openaiStep({ text: "done" }),
+  ]);
+  const { router, runtimes } = makeRouter({ answer: dataAnswer });
+  const res = await runTurn({ provider: deepseek, system: "", history: [user("x")], router, catalog, llm: { openai: llm },
+    priorResults: [["R1", { items: ["A", "B"] }]] });
+  assert.equal(runtimes.browser.calls.length, 1);
+  assert.deepEqual(runtimes.browser.calls[0].args.arguments, { subject: ["A", "B"] });
+  assert.deepEqual(res.toolMessages[0].args, args("R1"));
+  assert.deepEqual(res.toolMessages[0].refs, [{ ref: "R1", path: "items", items: 2 }]);
+  assert.equal(res.toolMessages[1].envelope.error.type, "bad_arguments");
+});

@@ -32,15 +32,15 @@ export const isRef = (v) => isPlainObject(v) && typeof v.$ref === "string";
 export function hasRef(value) {
   if (Array.isArray(value)) return value.some(hasRef);
   if (!isPlainObject(value)) return false;
-  return isRef(value) || Object.values(value).some(hasRef);
+  return Object.hasOwn(value, "$ref") || Object.values(value).some(hasRef);
 }
 
 class RefError extends Error {}
 
 function segments(path) {
-  const s = String(path ?? "").trim().replace(/\[(\d+)\]/g, ".$1");
-  if (!s) return [];
-  return (s.startsWith("/") ? s.split("/") : s.split(".")).map((x) => x.trim()).filter(Boolean);
+  const s = String(path ?? "").trim();
+  const separator = s.startsWith("/") ? "/" : ".";
+  return s.replace(/\[(\d+)\]/g, separator + "$1").split(separator).map((x) => x.trim()).filter(Boolean);
 }
 
 const keysOf = (v) => (isPlainObject(v) ? Object.keys(v) : []);
@@ -85,6 +85,7 @@ function walk(value, path, ref) {
   for (let i = 0; i < segs.length; i++) {
     const seg = segs[i];
     if (Array.isArray(cur)) {
+      if (i === 0 && seg.toLowerCase() === "result") continue;
       if (/^\d+$/.test(seg)) {
         if (Number(seg) >= cur.length) throw new RefError(`${ref}: index ${seg} at '${at || "(top)"}' is past the end of a list of ${cur.length}`);
         cur = cur[Number(seg)];
@@ -119,6 +120,9 @@ function pick(record, field) {
 const isEmpty = (v) => v === undefined || v === null || v === "";
 
 function resolveOne(spec, lookup, known) {
+  if (!isRef(spec)) throw new RefError("a result reference must be a string such as R1");
+  if (spec.path !== undefined && typeof spec.path !== "string") throw new RefError("path must be a string");
+  if (spec.unique !== undefined && typeof spec.unique !== "boolean") throw new RefError("unique must be true or false");
   const ref = spec.$ref.trim();
   const unknown = Object.keys(spec).filter((k) => !REF_KEYS.has(k));
   if (unknown.length) throw new RefError(`a reference takes only $ref, path, field, fields, unique, limit and join (got ${unknown.join(", ")})`);
@@ -134,7 +138,7 @@ function resolveOne(spec, lookup, known) {
   if (spec.field !== undefined || spec.fields !== undefined) {
     if (spec.field !== undefined && spec.fields !== undefined) throw new RefError("a reference takes field or fields, not both");
     const fields = spec.fields !== undefined ? spec.fields : [spec.field];
-    if (!Array.isArray(fields) || !fields.length || !fields.every((f) => typeof f === "string" && f.trim())) throw new RefError("field is a field name, fields a list of them");
+    if (!Array.isArray(fields) || !fields.length || !fields.every((f) => typeof f === "string" && segments(f).length)) throw new RefError("field is a field name, fields a list of them");
     if (!Array.isArray(value)) throw new RefError(`${where} is ${describe(value)}, not a list of records: field needs a list (give the path to one)`);
     // a header row and rows of values: a field that names a column reads that column, below the header
     const header = headerOf(value);
@@ -191,7 +195,7 @@ export function resolveRefs(args, lookup, known = () => []) {
   const go = (value) => {
     if (Array.isArray(value)) return value.map(go);
     if (!isPlainObject(value)) return value;
-    if (isRef(value)) {
+    if (Object.hasOwn(value, "$ref")) {
       const r = resolveOne(value, lookup, known);
       used.push(r.used);
       return r.value;
@@ -215,6 +219,21 @@ export function refData(envelope) {
   if (data === null || data === undefined) return undefined;
   if (typeof data !== "object") return undefined; // a bare number or word is read, not passed on
   return data;
+}
+
+/** Only the active branch supplies data. Reserve all other labels so a stale reference cannot change meaning. */
+export function resultHistory(stored, history) {
+  const parents = new Set(history.filter((m) => m.role === "assistant").map((m) => m.id));
+  const priorResults = [];
+  let refTop = 0;
+  for (const m of stored) {
+    if (m.role !== "tool" || typeof m.ref !== "string" || !REF_ID.test(m.ref)) continue;
+    refTop = Math.max(refTop, Number(m.ref.slice(1)));
+    if (!parents.has(m.parentId)) continue;
+    const data = refData(m.envelope);
+    if (data !== undefined) priorResults.push([m.ref, data]);
+  }
+  return { priorResults, refTop };
 }
 
 /** One line for the model on what a call's references gave it. */

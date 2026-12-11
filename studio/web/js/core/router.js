@@ -34,6 +34,15 @@ import { t } from "./i18n.js";
 import { baseReceipt, pageOutcome } from "./receipt.js";
 import { canonicalJson, clip, flagArgument, isAbort, isLoopbackUrl, isPlainObject, objectArgument, sha256Hex, utf8Bytes } from "./util.js";
 
+/** Read JSON-encoded argument objects exactly as the dispatcher does, before reference lookup and approvals. */
+export function toolInput(catalog, name, args) {
+  const input = isPlainObject(args) ? args : {};
+  if (typeof input.arguments !== "string") return input;
+  if (name !== "call_tool" && !String(catalog?.coreTool?.(name)?.maps_to || "").endsWith(".*")) return input;
+  const parsed = objectArgument(input.arguments);
+  return parsed ? { ...input, arguments: parsed } : input;
+}
+
 /** The family run_pipeline maps to: job.pipeline.<pipeline>. */
 const PIPELINE = "job.pipeline.";
 /** A browser job's id (studio/web/js/scientific/runtime/jobs-runtime.js): its status is the page's to answer. */
@@ -149,7 +158,7 @@ export class ToolRouter {
 
   /** Where a call would run, resolving call_tool to the entry it names (its arguments read as call() reads them). */
   whereCall(name, args = {}) {
-    const input = this.#input(name, args);
+    const input = toolInput(this.catalog, name, args);
     const r = this.resolve(name, input);
     if (r.error || callToolArgumentsProblem(name, args) || this.#badPipeline(r.target, entryArgs(name, input))) return null;
     return this.placement(r.target, entryArgs(name, input)).where;
@@ -380,7 +389,7 @@ export class ToolRouter {
   async #call(name, args, ctx = {}) {
     const { projectId = null, conversationId = null, signal, onApproval, callId = null } = ctx;
     const textLimit = Number.isInteger(ctx.textLimit) && ctx.textLimit > 0 ? Math.min(TEXT_LIMIT, Math.max(2000, ctx.textLimit)) : null;
-    const input = this.#input(name, args);
+    const input = toolInput(this.catalog, name, args);
     const r = this.resolve(name, input);
     if (r.renamed && !r.error) {
       const env = await this.call(r.renamed.name, r.renamed.args, ctx);
@@ -506,19 +515,6 @@ export class ToolRouter {
         error: { type: "runtime_error", message, hint: "" },
       }), prov);
     }
-  }
-
-  /**
-   * A call's arguments as they are read: call_tool's arguments as JSON text run as the object they spell (the
-   * dispatcher parses them), so they are read, and approved, as that object here too; so are those of a core tool that
-   * maps to a family (run_pipeline's).
-   */
-  #input(name, args) {
-    const input = isPlainObject(args) ? args : {};
-    const family = String(this.catalog?.coreTool?.(name)?.maps_to || "").endsWith(".*");
-    if ((name !== "call_tool" && !family) || typeof input.arguments !== "string") return input;
-    const parsed = objectArgument(input.arguments);
-    return parsed ? { ...input, arguments: parsed } : input;
   }
 
   /** receipt.execution additions: how the call was placed and which approvals it ran under. */

@@ -21,7 +21,7 @@ import { t } from "./i18n.js";
 import { isIdentityQuestion } from "./prompt.js";
 import { scrubProjectRefs } from "./publiclinks.js";
 import { hasRef, REF_ID, refData, refNote, resolveRefs } from "./refs.js";
-import { synthEnvelope } from "./router.js";
+import { synthEnvelope, toolInput } from "./router.js";
 import { canonicalJson, clip, isAbort, isPlainObject, sleep as defaultSleep, uuid } from "./util.js";
 
 // A research turn (a route, the ids, the data of each step, the analyses, an inquiry, the answer) takes more model
@@ -207,11 +207,12 @@ const libFor = (format, llm) => (llm?.[format]) || (format === "anthropic" ? ant
  * error {message, kind} · done {status}.
  * priorResults: [[ref, data]] of the conversation's earlier results that hold data (a tool message's `ref` and its
  * envelope's view or result, refs.js refData), so a call of this turn can be handed one by reference.
+ * refTop: highest label already allocated in the conversation, including other branches.
  * Returns {assistant, toolMessages, usage, status, steps}.
  */
 export async function runTurn({
   provider, system, history = [], router, catalog, settings = {}, signal, onEvent, projectId = null, conversationId = null,
-  onApproval, tools, llm, retryDelays = RETRY_DELAYS, sleep = defaultSleep, priorResults = [],
+  onApproval, tools, llm, retryDelays = RETRY_DELAYS, sleep = defaultSleep, priorResults = [], refTop = 0,
 }) {
   const format = formatOf(provider);
   const lib = libFor(format, llm);
@@ -232,10 +233,13 @@ export async function runTurn({
   const notes = new Map(); // callId → a line added under its result (the failure budget)
   // the results that hold data, by reference (R1, R2 … across the conversation): this turn's are added as they arrive
   const results = new Map();
+  let refNext = Number.isSafeInteger(refTop) && refTop > 0 ? refTop + 1 : 1;
   for (const pair of priorResults || []) {
-    if (Array.isArray(pair) && REF_ID.test(String(pair[0])) && pair[1] !== undefined && pair[1] !== null) results.set(String(pair[0]), pair[1]);
+    if (!Array.isArray(pair) || !REF_ID.test(String(pair[0])) || pair[1] == null) continue;
+    const ref = String(pair[0]);
+    results.set(ref, pair[1]);
+    refNext = Math.max(refNext, Number(ref.slice(1)) + 1);
   }
-  let refNext = 1 + Math.max(0, ...[...results.keys()].map((r) => Number(r.slice(1))));
   let readChars = 0; // the text of this turn's results so far (resultShare)
   const emit = (ev) => {
     try { onEvent?.(ev); } catch (err) { (globalThis.reportError || console.error)(err); }
@@ -370,6 +374,9 @@ export async function runTurn({
           results.set(o.ref, data);
         }
       }
+      // A streaming draft can outlive the page. Only now are the references and citations final.
+      emit({ type: "step.results", step, citeTop: citeNext - 1,
+        records: outcomes.map(({ c, ref, refs }) => ({ callId: c.id, ref, refs })) });
       // the turn is about to run out of model calls: said under the last result while there is still time to conclude
       const left = maxSteps - step;
       if (left === STEPS_LEFT_NOTICE && maxSteps > STEPS_LEFT_NOTICE + 1 && outcomes.length) {
@@ -418,12 +425,12 @@ export async function runTurn({
 
   async function executeTool(c, s, textLimit = RESULT_CHARS) {
     let envelope;
-    let args = c.arguments;
+    let args = toolInput(catalog ?? router?.catalog, c.name, c.arguments);
     let refs = null;
     // a reference to an earlier result is replaced by its data before the call is placed (refs.js); one that does
     // not resolve is refused here, with what the result does hold
-    if (!c.error && hasRef(c.arguments)) {
-      const r = resolveRefs(c.arguments, (ref) => results.get(ref), () => [...results.keys()]);
+    if (!c.error && hasRef(args)) {
+      const r = resolveRefs(args, (ref) => results.get(ref), () => [...results.keys()]);
       if (r.error) {
         emit({ type: "tool.start", callId: c.id, name: c.name, args: c.arguments, where: null, step: s });
         envelope = await synthEnvelope({

@@ -477,7 +477,10 @@ Standard library HTTP server (`ThreadingHTTPServer`). JSON in and out, UTF-8.
 - The banner also prints `http://127.0.0.1:<port>/#pair=…` (token or not) for the app it serves: opened through it, the
   page pairs with that runner and connects without a prompt beyond the first-call approval.
 - `X-Filename` on `POST /api/uploads` is percent-encoded UTF-8 (`encodeURIComponent`), since headers cannot carry
-  Chinese file names. The `/api/llm` proxy forwards `content-type, accept, authorization, x-api-key, api-key,
+  Chinese file names. Studio sends `X-Project-Id` with each project file. The runner deduplicates by project,
+  name and SHA-256. Name lookup prefers the newest upload in the current project and can still read legacy
+  uploads without a project. The browser checks the receipt before storing the runner's upload ID.
+- The `/api/llm` proxy forwards `content-type, accept, authorization, x-api-key, api-key,
   anthropic-version, anthropic-beta, anthropic-dangerous-direct-browser-access, http-referer, x-title,
   openai-organization, openai-project`, never cookies, `Origin` or the runner's token.
 
@@ -502,7 +505,7 @@ governed runs), and `data/` (`BIOAGENT_DATA_LAKE`, `BIOAGENT_TCMDB` point here u
 | GET | `/api/jobs/{id}/events` | SSE: `event: state|log|progress|stages|artefact|done`, `data: JSON`, each written as it happens; keep-alive comment every 15 s; `?token=`. A (re)connection starts with `state` and up to 80 recent `log` lines. `progress` carries `Job.progress`; `stages` `{stages}`, `Job.stages` each time a running pipeline's `stages.json` moves on. |
 | GET | `/api/jobs/{id}/files` | `{files:[{path, bytes, sha256, media_type}]}` |
 | GET | `/api/jobs/{id}/files/{path}` | bytes; HTML is served with `Content-Security-Policy: sandbox` |
-| POST | `/api/uploads` | raw body; headers `X-Filename`, `Content-Type` → `{id, name, bytes, sha256, media_type}` |
+| POST | `/api/uploads` | raw body; headers `X-Filename`, `Content-Type`, optional `X-Project-Id` → `{id, name, bytes, sha256, media_type, project_id?}` |
 | GET | `/api/uploads` | `{uploads:[…]}` |
 | GET | `/api/datasets` | `{count, datasets:[{key, name, access, version, license, licence_class, commercial_use, redistribution, hosts, files_default, bytes_default, acquirable, readiness:{state, next_step}, local:{built, files_present, files_default, missing_default, verification}, live_record}], network:{enabled}}`: every registered hub dataset (`tcmdb.datasets`). `local` is what this runner holds; `live_record` (also in the manifest) is CI's committed record of real downloads of the dataset's files (`bioagent/data/live_download_verification.json`): `{files_pass, files_recorded, files, run, at, record}`, or `null` when no live run reached any of them. It says what that run found on its day, not what is on this runner |
 | GET | `/api/datasets/{key}/manifest` | `{dataset, name, access, version, homepage, license, licence_class, commercial_use, redistribution, licence_record?, hosts, files:[{name, url, host, table, fmt, optional, expected_bytes, reviewed_checksum, local:{present, bytes?, verification?, record?, part_bytes?, resumable?}}], size_gate_bytes, store:{built, files?, build?}, live_record, audit:[its audit lines, the last 20], instructions?}`; `404` for an unknown key |
@@ -792,7 +795,7 @@ export class ToolRouter {
 export function hostsOf(entry, args?) → [host]; export async function hostsDigest(hosts) → sha12
 
 // core/agent.js
-export async function runTurn({provider, system, history, router, catalog, settings, signal, onEvent, projectId, conversationId, priorResults}) → TurnResult
+export async function runTurn({provider, system, history, router, catalog, settings, signal, onEvent, projectId, conversationId, priorResults, refTop}) → TurnResult
   // onEvent({type, ...}):
   //   "model.start" {step}            "text" {delta}            "reasoning" {delta}
   //   "tool.start" {callId, name, args, where}                  "tool.approval" {callId, request} (UI may show card)
@@ -814,7 +817,9 @@ export async function runTurn({provider, system, history, router, catalog, setti
   // A reference that does not resolve is a failed call (bad_arguments, not executed) that says what the result
   // holds. The stored call (`args`) keeps the reference as written, `refs` what each gave ({ref, path?, field?,
   // items?, without_value?}); the receipt's input_sha256 is of the resolved arguments. priorResults: [[ref, data]]
-  // of the conversation's earlier results, so a later turn can still be handed one.
+  // from the current branch only. refTop reserves the highest label used anywhere in the conversation.
+  // The step.results event carries {step, citeTop, records: [{callId, ref, refs}]} once labels are final.
+  // JSON text in call_tool and tool-family argument objects is parsed before resolving references.
   // Also (CONTRACT_NOTES "web-core"): onApproval(request) → decision; events "tool.pending" {index, name, step},
   // "model.retry" {step, …} (drop that step's partial text), "tool.update" {callId, envelope} (citations renumbered);
   // the last allowed model call is made with toolChoice "none".
@@ -841,7 +846,7 @@ export async function createRuntimes(settings) → {browser: BrowserRuntime, run
 //   kind, label, status ("idle"|"connecting"|"loading"|"ready"|"error"|"offline"), onStatus(fn) → off
 //   async start(); async info(); async catalog(); async call(tool, args, ctx) → Envelope; async device()
 // RunnerRuntime additionally: url, token, pair(url, token), async jobs.{submit,get,list,cancel,files}, jobs.events(id, onEvent) → close,
-//   fileUrl(jobId, path), async upload(file, {onProgress}), async localModels(), async settings.{get,put}
+//   fileUrl(jobId, path), async upload(file, {name, projectId, onProgress, signal}), async localModels(), async settings.{get,put}
 ```
 
 Router rules (`core/router.js`):
@@ -947,8 +952,10 @@ access off after granting it), `updatedAt` kept, and the mark added. A mark per 
 upgrade would close the database under every tab still running the previous release.
 
 IDs are `crypto.randomUUID()`. Branching: editing a user message creates a sibling with the same `parentId`.
-`conversation.leafId` selects the shown branch. A turn is saved when it ends, and saves are
-debounced during streaming.
+`conversation.leafId` selects the shown branch. While a turn streams the page periodically saves a draft,
+including the labels and citations assigned to completed steps. The final save replaces the draft.
+An imported project's files must match their SHA-256 digests. The new project has no runner upload IDs.
+Undo restores the original file record only if its project still exists and the ID is free.
 
 ---
 

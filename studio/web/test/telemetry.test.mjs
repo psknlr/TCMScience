@@ -637,6 +637,7 @@ test("client: a turn that ends before its lock is granted lets the lock go; reco
   const c = client({ nav: { locks } });
   c.tel.turnBegan({ id: "t1", conversationId: "c1", startedAt: 1 });
   c.tel.turnEnded("t1"); // before the lock was granted
+  for (let i = 0; i < 501; i++) c.tel.turnEnded(`other-${i}`);
   pending(); // granted now
   await new Promise((r) => setTimeout(r, 0));
   assert.equal(held.has("tcmstudio-turn-t1"), false, "released at once");

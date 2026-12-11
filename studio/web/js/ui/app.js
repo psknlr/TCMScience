@@ -18,7 +18,7 @@ import { ownerHash } from "../core/consent.js";
 import { activeProvider, relayBaseUrl, relayHealth } from "../core/providers.js";
 import { Telemetry, STALE_TURN_MS } from "../core/telemetry.js";
 import { STICKY_EXCLUSIONS, buildRecord, callName, exclusionOf, jobWorkflow, turnEndEvent, turnStatus } from "../core/turnrecord.js";
-import { refData } from "../core/refs.js";
+import { resultHistory } from "../core/refs.js";
 import { ToolRouter } from "../core/router.js";
 import { loadSettings, onSettingsChange, updateSettings } from "../core/settings.js";
 import { latestLeaf, openStore, siblingsOf, threadPath } from "../core/store.js";
@@ -1070,7 +1070,7 @@ export class App {
     // save replaces them instead of adding a second copy.
     let finalized = false;
     let leafSaved = false;
-    const savedTools = new Map(); // callId → the envelope object last written
+    const savedTools = new Map(); // callId → last saved draft, including labels assigned after the step
     turn.draftToolIds = new Set();
     const saveDraft = throttle(() => {
       if (finalized || turn.discarded) return;
@@ -1080,9 +1080,10 @@ export class App {
         if (!(await this.store.conversations.get(conv.id))) { turn.discarded = true; return; }
         await this.store.messages.put(liveToRecord(live, conv.id, { draft: true }));
         for (const m of liveToolMessages(live, conv.id)) {
-          if (savedTools.get(m.toolCallId) === m.envelope) continue;
+          const prev = savedTools.get(m.toolCallId);
+          if (prev?.envelope === m.envelope && prev.content === m.content && prev.ref === m.ref && prev.refs === m.refs) continue;
           await this.store.messages.put(m);
-          savedTools.set(m.toolCallId, m.envelope);
+          savedTools.set(m.toolCallId, m);
           turn.draftToolIds.add(m.id);
         }
         if (!leafSaved) {
@@ -1097,23 +1098,21 @@ export class App {
     document.addEventListener("visibilitychange", onHide);
     window.addEventListener("pagehide", onPageHide);
 
-    const knowledge = await this.#knowledge(project.id);
-    turn.projectFiles = knowledge.length;
-    // what keeps this conversation out is known before the model sees anything (an upload, the project's files, which
-    // go to the model with every question, identifying text): noted now, so that it holds even once the files are
-    // removed, and so that a page cut off mid-answer still knows
-    const early = exclusionOf({ path: threadPath(this.state.messages, user.id), projectFiles: turn.projectFiles });
-    if (STICKY_EXCLUSIONS.includes(early)) await this.#keepOut(conv.id, early);
-    const system = buildSystemPrompt({ lang: lang(), provider, project, knowledge, env: this.#env() });
-    const stored = await this.store.messages.list(conv.id);
-    const history = threadPath(stored, user.id);
-    // the conversation's earlier results that hold data, by their reference: a call of this turn can be handed one
-    const priorResults = stored.filter((m) => m.role === "tool" && m.ref).map((m) => [m.ref, refData(m.envelope)]).filter((p) => p[1] !== undefined);
     let result = null;
     try {
+      const knowledge = await this.#knowledge(project.id);
+      turn.projectFiles = knowledge.length;
+      // what keeps this conversation out is known before the model sees anything (an upload, the project's files, which
+      // go to the model with every question, identifying text): noted now, so that it holds even once the files are
+      // removed, and so that a page cut off mid-answer still knows
+      const early = exclusionOf({ path: threadPath(this.state.messages, user.id), projectFiles: turn.projectFiles });
+      if (STICKY_EXCLUSIONS.includes(early)) await this.#keepOut(conv.id, early);
+      const system = buildSystemPrompt({ lang: lang(), provider, project, knowledge, env: this.#env() });
+      const stored = await this.store.messages.list(conv.id);
+      const history = threadPath(stored, user.id);
       result = await runTurn({
         provider, system, history, router: this.toolRouter, catalog: this.catalog, settings: this.state.settings, signal: abort.signal, llm: this.llm,
-        projectId: project.id, conversationId: conv.id, priorResults,
+        projectId: project.id, conversationId: conv.id, ...resultHistory(stored, history),
         onApproval: (request) => new Promise((resolve) => {
           const tool = live.tools.get(request.callId);
           if (tool) {
@@ -1138,6 +1137,8 @@ export class App {
         },
       });
     } catch (err) {
+      // If context preparation failed, the privacy decision about this turn may be incomplete.
+      turn.consent = false;
       live.error = { message: err?.message || String(err), kind: "runtime" };
       live.status = "error";
     }
@@ -1569,6 +1570,13 @@ export function applyEvent(live, ev) {
       if (tool) tool.envelope = ev.envelope;
       break;
     }
+    case "step.results":
+      live.citeTop = ev.citeTop;
+      for (const { callId, ref, refs } of ev.records) {
+        const tool = live.tools.get(callId);
+        if (tool) { tool.ref = ref; tool.refs = refs; }
+      }
+      break;
     case "usage":
       live.usage = { input: ev.input, output: ev.output };
       break;
@@ -1599,7 +1607,7 @@ function liveToRecord(live, conversationId, { draft = false } = {}) {
     id: live.id, conversationId, parentId: live.userId, role: "assistant", createdAt: live.startedAt, content, reasoning,
     segments: live.segments.map((s) => ({ ...s, callIds: s.callIds ? [...s.callIds] : undefined })),
     toolCalls: [...live.tools.values()].map((x) => ({ id: x.call.id, name: x.call.name, args: x.call.args })),
-    provider: live.provider, model: live.model, status: "stopped", ...(draft ? { draft: true } : {}),
+    provider: live.provider, model: live.model, status: "stopped", citeTop: live.citeTop || 0, ...(draft ? { draft: true } : {}),
   };
 }
 
@@ -1621,6 +1629,7 @@ export function liveToolMessages(live, conversationId) {
         id: toolMessageId(live.id, callId), conversationId, parentId: live.id, role: "tool", createdAt: tool.call.endedAt || tool.call.startedAt || Date.now(),
         toolCallId: callId, name: tool.call.name, args: tool.call.args, content: env.text || "", envelope: env, step: seg.step,
         where: env.receipt?.where || null, status: env.status, draft: true,
+        ...(tool.ref ? { ref: tool.ref } : {}), ...(tool.refs?.length ? { refs: tool.refs } : {}),
       });
     }
   }

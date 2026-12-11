@@ -105,6 +105,7 @@ test("the draft of a streaming turn is saved while it streams, tool results incl
   assert.ok(tool, "the tool result is saved before the turn ends");
   assert.equal(tool.id, toolMessageId(draftId, "call-1"));
   assert.equal(tool.envelope.status, "succeeded");
+  assert.equal(tool.ref, "R1", "a reload retains the result reference");
   assert.equal((await app.store.conversations.get(conv.id)).leafId, draftId, "a reload shows the draft");
   await turnEnded(app);
   const after = await app.store.messages.list(conv.id);
@@ -436,4 +437,43 @@ test("the text tokens meet their contrast roles in both themes", () => {
     for (const bg of ["bg", "surface", "surface-2", "bg-sidebar"]) assert.ok(ratio(pick("ink-3"), pick(bg)) >= 4.5, `ink-3 on ${bg}`);
     assert.ok(ratio(pick("control-border"), pick("surface")) >= 3, "control borders (the switch's off state) reach 3:1");
   }
+});
+
+test("editing a question excludes the old branch's results but keeps the shared ones", async () => {
+  const ask = (id, name) => openaiStep({ calls: [{ id, name: "tcm_herb", args: { name } }] });
+  const done = () => openaiStep({ text: "done" });
+  const app = await testApp([
+    ask("one", "一"), done(), ask("two", "二"), done(),
+    ask("hidden", { $ref: "R2", path: "ok" }), ask("shared", { $ref: "R1", path: "ok" }), done(),
+  ]);
+  await app.send("shared");
+  await turnEnded(app);
+  await app.send("old branch");
+  await turnEnded(app);
+  const user = app.state.messages.find((m) => m.content === "old branch");
+  await app.editMessage(user.id, "new branch");
+  await turnEnded(app);
+  const tools = (await app.store.messages.list(user.conversationId)).filter((m) => m.role === "tool");
+  const hidden = tools.find((m) => m.toolCallId === "hidden");
+  assert.equal(hidden.envelope.error?.type, "bad_arguments");
+  assert.match(hidden.envelope.error.message, /R2 is not a result/);
+  const shared = tools.find((m) => m.toolCallId === "shared");
+  assert.equal(shared.envelope.status, "succeeded");
+  assert.equal(shared.ref, "R3", "a sibling's label is not reused");
+  assert.equal(app.runtimes.browser.calls.length, 3);
+});
+
+test("a storage error while preparing a turn ends it, and a later send works", async () => {
+  const app = await testApp([openaiStep({ text: "recovered" })]);
+  const list = app.store.files.list;
+  app.store.files.list = async () => { throw new Error("could not read project files"); };
+  await app.send("first");
+  await turnEnded(app, 1500);
+  const failed = app.state.messages.find((m) => m.role === "assistant");
+  assert.equal(failed.status, "error");
+  assert.match(failed.error.message, /could not read project files/);
+  app.store.files.list = list;
+  await app.send("retry");
+  await turnEnded(app);
+  assert.ok(app.state.messages.some((m) => m.content === "recovered"));
 });
