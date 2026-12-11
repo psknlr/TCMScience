@@ -48,7 +48,7 @@ export async function waitFor(fn, { timeoutMs = 30000, everyMs = 200, what = "co
 
 /** The built site: $STUDIO_SITE (CI builds it first), else one build per test run into a temporary directory. */
 export function siteDir() {
-  if (process.env.STUDIO_SITE && existsSync(path.join(process.env.STUDIO_SITE, "index.html"))) return process.env.STUDIO_SITE;
+  if (process.env.STUDIO_SITE && existsSync(path.join(process.env.STUDIO_SITE, "index.html"))) return path.resolve(process.env.STUDIO_SITE);
   const out = path.join(scratch("tcmstudio-site"), "site");
   const r = spawnSync(PYTHON, [path.join(STUDIO, "scripts", "build_web.py"), "--out", out], { cwd: REPO, encoding: "utf8" });
   if (r.status !== 0) throw new Error(`studio/scripts/build_web.py failed:\n${r.stdout}\n${r.stderr}`);
@@ -138,6 +138,8 @@ export function parseHeaders(text) {
  * deployed without its key (Tao-S1 off), which is what a page sees before the owner adds the secret.
  */
 export function startStatic(site, { sources = null } = {}) {
+  // path.join normalises the requested file. Compare it against the same form of the site directory.
+  site = path.resolve(site);
   const rules = existsSync(path.join(site, "_headers")) ? parseHeaders(readFileSync(path.join(site, "_headers"), "utf8")) : [];
   const server = createServer((req, res) => {
     const url = new URL(req.url, "http://x");

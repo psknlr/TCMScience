@@ -8,7 +8,7 @@ import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, test } from "@playwright/test";
-import { REPO, STUDIO, pyodidePartSkipped, pyodideSkipReason, scratch, workerSkipReason } from "./lib/servers.mjs";
+import { REPO, STUDIO, pyodidePartSkipped, pyodideSkipReason, scratch, startStatic, workerSkipReason } from "./lib/servers.mjs";
 
 const WORKFLOW = readFileSync(path.join(REPO, ".github", "workflows", "studio.yml"), "utf8");
 const LINES = WORKFLOW.split("\n");
@@ -246,4 +246,21 @@ test("an unreachable Pyodide CDN fails the browser specs in CI; outside CI it sk
   const relay = readFileSync(path.join(STUDIO, "e2e", "relay.spec.mjs"), "utf8");
   expect(relay).toMatch(/pyodidePartSkipped\(cdn, boot\.pyodide\.index_url, /);
   expect(relay).not.toMatch(/if \(cdn\)/);
+});
+
+test("a prebuilt site reached through a relative path with parent components serves the same index", async () => {
+  const base = scratch("site-path");
+  const site = path.join(base, "site");
+  mkdirSync(site);
+  writeFileSync(path.join(site, "index.html"), "<title>Ready</title>");
+  const relative = path.relative(process.cwd(), site) + "/../site";
+  const server = await startStatic(relative);
+  try {
+    const response = await fetch(server.url);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("<title>Ready</title>");
+    expect((await fetch(server.url + "/missing.js")).status).toBe(404);
+  } finally {
+    await server.stop();
+  }
 });
