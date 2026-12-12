@@ -66,9 +66,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Both jobs install Chromium with Studio's Playwright 1.56.1, which supports Ubuntu 24.04.
   live:
     name: Real downloads, hub datasets, research snapshots and the benchmark
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
@@ -247,7 +248,7 @@ jobs:
 
   admet:
     name: "ADMET on the real TDC archive: the 22 models built natively and in a browser, compared"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
