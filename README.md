@@ -36,7 +36,7 @@
 [**简体中文**](README.zh-CN.md)
 
 [![CI](https://github.com/psknlr/TCMScience/actions/workflows/ci.yml/badge.svg)](https://github.com/psknlr/TCMScience/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-2d4a7a.svg)](https://opensource.org/licenses/MIT)
+[![Licensing](https://img.shields.io/badge/licensing-MIT%20%2B%20Noncommercial-2d4a7a.svg)](LICENSE.md)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-2d4a7a.svg)](https://www.python.org/downloads/)
 ![Kernel](https://img.shields.io/badge/kernel-PSH%200.6.0-9a6428.svg)
 
@@ -432,14 +432,14 @@ Some connected implementations have not been run:
   author = {Kang, Yanlan and Liu, Ruiqi and Xu, Shuai and Zhang, Xukun and Chu, William Cheng-Chung},
   year   = {2026},
   url    = {https://github.com/psknlr/TCMScience},
-  note   = {Open-source research software}
+  note   = {Research software}
 }
 ```
 
 <div align="center">
 <sub>
 
-Released under the [MIT License](https://opensource.org/licenses/MIT). Upstream data keep their own licences (see the source cards).<br>
+**Licensing.** [TCMScience Noncommercial License 1.0](LICENSE.md) covers first-party Studio, project website, and public Arena material. [PSH-Harness](PSH-Harness/LICENSE) and [BioScience-Harness](BioScience-Harness/LICENSE) are MIT-licensed. Commercial use of covered material requires prior written permission. Earlier grants and third-party terms continue to apply.<br>
 
 
 

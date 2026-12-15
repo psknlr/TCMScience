@@ -36,7 +36,7 @@
 [**English**](README.md)
 
 [![CI](https://github.com/psknlr/TCMScience/actions/workflows/ci.yml/badge.svg)](https://github.com/psknlr/TCMScience/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-2d4a7a.svg)](https://opensource.org/licenses/MIT)
+[![Licensing](https://img.shields.io/badge/licensing-MIT%20%2B%20Noncommercial-2d4a7a.svg)](LICENSE.md)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-2d4a7a.svg)](https://www.python.org/downloads/)
 ![Kernel](https://img.shields.io/badge/kernel-PSH%200.6.0-9a6428.svg)
 
@@ -439,14 +439,14 @@ TCMScience **不**声称对提示注入有通用免疫力，**不**声称认证�
   author = {Kang, Yanlan and Liu, Ruiqi and Xu, Shuai and Zhang, Xukun and Chu, William Cheng-Chung},
   year   = {2026},
   url    = {https://github.com/psknlr/TCMScience},
-  note   = {Open-source research software}
+  note   = {Research software}
 }
 ```
 
 <div align="center">
 <sub>
 
-以 [MIT 许可证](https://opensource.org/licenses/MIT) 发布。上游数据保留各自的许可（见数据源卡片）。<br>
+**使用许可。** Studio、项目网站与公开 Arena 的项目自有材料适用 [TCMScience 非商用协议 1.0](LICENSE.md)，商用须事先取得书面授权。[PSH-Harness](PSH-Harness/LICENSE) 与 [BioScience-Harness](BioScience-Harness/LICENSE) 适用各自的 MIT 许可证。既有授权与第三方条款继续有效。<br>
 **从经典知识到可验证证据。** *From classical knowledge to testable evidence.*
 
 </sub>
