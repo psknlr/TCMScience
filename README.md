@@ -2,38 +2,11 @@
 
 # TCMScience
 
-### The first governed autonomous research agent for Traditional Chinese Medicine
+**The first governed autonomous research agent for Traditional Chinese Medicine**
 
-**全球首个面向中医药与生物医学科研的自主科研智能体**
+**Yanlan&nbsp;Kang**<sup>1,†</sup> · **Ruiqi&nbsp;Liu**<sup>2,†</sup> · **Shuai&nbsp;Xu**<sup>3,\*</sup> · **Xukun&nbsp;Zhang**<sup>4,\*</sup> · [**William&nbsp;Cheng-Chung&nbsp;Chu**](https://www.sciopen.com/scholar/info?id=1952658822209773569)<sup>5,\*</sup>
 
-*The model may reason. It does not define the laws of the laboratory.*
-
-<br>
-
-**Yanlan Kang**<sup>1,†</sup> &nbsp;·&nbsp;
-**Ruiqi Liu**<sup>2,†</sup> &nbsp;·&nbsp;
-**Shuai Xu**<sup>3,\*</sup> &nbsp;·&nbsp;
-**Xukun Zhang**<sup>4,\*</sup> &nbsp;·&nbsp;
-[**William Cheng-Chung Chu**](https://www.sciopen.com/scholar/info?id=1952658822209773569)<sup>5,\*</sup>
-
-<sub>
-<sup>1</sup>Institute of Medical Philosophy &amp; Future AI (IMPF-AI) &nbsp;
-<sup>2</sup>Shanghai Medical College, Fudan University &nbsp;
-<sup>3</sup>Shanghai Ziranerran Traditional Chinese Medicine Foundation<br>
-<sup>4</sup>Li Ka Shing Faculty of Medicine, The University of Hong Kong &nbsp;
-<sup>5</sup>Fuyao University of Science and Technology<br>
-<sup>†</sup>Equal contribution &nbsp; <sup>*</sup>Co-corresponding authors
-</sub>
-
-<br><br>
-
-[**Project page**](https://psknlr.github.io/TCMScience/) &nbsp;|&nbsp;
-[**Arena**](https://psknlr.github.io/TCMScience/arena/) &nbsp;|&nbsp;
-[**Studio**](studio/README.md) &nbsp;|&nbsp;
-**Paper** *(in preparation)* &nbsp;|&nbsp;
-[**Design spec**](BioScience-Harness/docs/THIRD_PARTY_DB_CONNECTOR_SPEC.md) &nbsp;|&nbsp;
-[**Citation**](#citation) &nbsp;|&nbsp;
-[**简体中文**](README.zh-CN.md)
+[**Project page**](https://psknlr.github.io/TCMScience/) · [**Studio**](studio/README.md) · [**Arena**](https://psknlr.github.io/TCMScience/arena/) · [**简体中文**](README.zh-CN.md)
 
 [![CI](https://github.com/psknlr/TCMScience/actions/workflows/ci.yml/badge.svg)](https://github.com/psknlr/TCMScience/actions/workflows/ci.yml)
 [![Licensing](https://img.shields.io/badge/licensing-MIT%20%2B%20Noncommercial-2d4a7a.svg)](LICENSE.md)
@@ -42,141 +15,39 @@
 
 </div>
 
-<p align="center">
-  <img src="docs/assets/overview.svg" width="100%" alt="TCMScience architecture: a governance layer constrains a trusted kernel, which reaches the capability plane only through a gateway and releases results only through a verification gate.">
-</p>
+<details>
+<summary><strong>Author affiliations and contributions</strong></summary>
 
-## Abstract
+† Equal contribution  ·  \* Co-corresponding authors
 
-Chinese medicine rests on evidence of very different kinds: a *Shanghan Lun* passage, a pharmacopoeia entry, a docking score, a cell assay, a randomized trial. A language-model agent that treats them all as "evidence text" will, sooner or later, present a classical record as a clinical finding or a network prediction as a mechanism. **TCMScience** makes that failure impossible to express rather than merely discouraged. The model plans and reasons; a separate **trusted kernel** decides what it may run, labels every datum at entry, and releases a scientific claim only when the evidence behind it *licenses* that kind of claim. Every dataset the agent reads is a **content-hashed snapshot** recorded in a hash-chained ledger, so each result names the exact data it came from. Applied to the classical formula 葛根芩连汤, the system reproduces the standard network-pharmacology result and then shows it to be an artefact of which proteins had been assayed. What survives is a cytochrome P450 inhibition signal that bears on herb–drug interactions rather than on efficacy. An architecture is an advantage only if it changes what gets released, so that is measured too: the same 121 erroneous outputs go through every configuration of the real gates: the kernel alone releases 7 of them and the domain layer alone 57, the full stack none, and no configuration refuses a correct one. Which analysis to run next, and when to stop, is decided the same way the release is: the model proposes explanations and what each predicts, and the kernel decides what was learned.
+1. Institute of Medical Philosophy &amp; Future AI (IMPF-AI)
+2. Shanghai Medical College, Fudan University
+3. Shanghai Ziranerran Traditional Chinese Medicine Foundation
+4. Li Ka Shing Faculty of Medicine, The University of Hong Kong
+5. Fuyao University of Science and Technology
 
-## What TCMScience is, and is not
+</details>
 
-TCMScience is not primarily a tool-rich biomedical agent. It is a **governed scientific runtime** in which computational actions, evidence, claims and publication authority are each typed and controlled independently of the model that proposes them, with native support for Traditional Chinese Medicine.
+TCMScience helps researchers trace a scientific claim to the data and study design behind it. The model proposes an analysis. The kernel checks execution permissions and the evidence for each claim. For example, a docking score can support a **mechanism hypothesis**. A claim of clinical efficacy based on that score fails the check.
 
-Agent systems for biomedical research put their weight on different layers. TCMScience puts its weight on the last two below, and is meant to connect to the others rather than compete with them on breadth.
-
-| Layer | The question it answers | Where published systems put their weight | TCMScience |
-|---|---|---|---|
-| Tools | What can an agent call? | [ToolUniverse](https://github.com/mims-harvard/ToolUniverse): more than 1,000 models, datasets, APIs and packages, and 68 prebuilt research workflows (README, Oct 2026) | 117 public sources, 446 typed operations and 152 native tools, each behind a source card |
-| Actions | How does an agent compose them into research? | [Biomni](https://doi.org/10.1126/science.adz4351) (*Science*, 2026): 150 tools, 59 databases and 105 software packages drawn from 25 biomedical subfields; tool retrieval, planning, code execution | plans compiled into typed, bounded programs before anything runs |
-| Cognition | How does it explore and decide? | [DeepEvidence](https://doi.org/10.1038/s42256-026-01266-0) (*Nat. Mach. Intell.*, 2026): breadth- and depth-first research over an evidence graph · [BioMedAgent](https://doi.org/10.1038/s41551-026-01634-6) (*Nat. Biomed. Eng.*, 2026): 77 % of 327 data-analysis tasks · [BioDiscoveryAgent](https://proceedings.iclr.cc/paper_files/paper/2025/hash/4252dc94531833029000f85dc5fac792-Abstract-Conference.html) (ICLR 2025): closed-loop design of genetic perturbation experiments | an inquiry engine over predictions sealed in advance ([below](#deciding-what-to-find-out-next)); new, and checked only on planted worlds |
-| **Epistemics** | What may this evidence support? | tracking, attribution and validation of the evidence gathered | **study designs are types, and one table the kernel enforces says which claim kinds each design licenses: at compile time, at the claim and at release** |
-| **Governance** | What may run, persist and be released, on whose authority? | left to the deployment: Biomni's README asks for an isolated environment, because its agent runs generated code with full system privileges | **a trusted kernel: authority that can only narrow, labels at entry, one gateway for every call, quarantine, a release gate, a hash-chained audit** |
-
-**Where others are stronger.** Breadth of tools, databases and software (ToolUniverse, Biomni); wet-laboratory protocols and multi-omics workflows; closed-loop experimental design run against real screens (BioDiscoveryAgent); and, above all, validation on public task benchmarks under peer review (Biomni, BioMedAgent, DeepEvidence). TCMScience's six-track Arena is an evaluation design with demonstration runs, not yet a completed validation.
-
-**What is measured instead, for now.** Whether the governance changes what an agent releases ([governance ablation](#is-the-governance-worth-it)), and whether the inquiry finds the true explanation where the answer is known ([planted worlds](#deciding-what-to-find-out-next)). [BiomniBench](https://doi.org/10.64898/2026.05.12.724604) reports that the agent harness can shift scores by more than a model generation does, which is the reason to study the harness itself. The comparison this architecture still owes is the same model, tools and tasks, with and without it, on a public task benchmark. Its protocol and harness now exist ([four-arm comparison](docs/comparison.md): prose, prose with one ordinary self-review, structured claims, checked claims, and checked claims with rival explanations and one revision round, at the same budget; blinded review; statistics by independent unit). No model has been run with it yet, so it has no results.
-
-## Highlights
-
-| | Contribution | What it prevents |
-|:-:|---|---|
-| **1** | **Evidence kinds are types, not grades.** The study design is stored; the tier is derived from it. | A cell assay and an animal study collapsing into one "preclinical" label, and a classical record being read as clinical evidence. |
-| **2** | **A computational prediction cannot become a fact, by construction.** Predictive designs license a *mechanism hypothesis* and nothing stronger, enforced by the kernel's claim–support table. | Network-pharmacology output reported as "the mechanism of action". |
-| **3** | **Data enter as audited snapshots.** Parse → normalize → quality gate → content hash → ledger, each source under a card stating its licence and access terms. | Results that cannot say which release of which database produced them. |
-| **4** | **Skills, sources and benchmarks are versioned independently**, and a monthly update can discover skills but never promote them. | This month's score being incomparable with last month's, or an unreviewed skill going live. |
-| **5** | **Belief moves only by predictions sealed in advance.** The model proposes rival explanations and what each predicts; the kernel picks the next analysis by information gain, updates belief, and stops only after severe tests and replication. | Confirmatory analyses run until the story is good; a docking run moving belief in clinical efficacy; a posterior quoted as a licence. |
-| **6** | **The governance is measured, not asserted.** 121 erroneous outputs through every configuration of the real gates: all released with no governance, none with the full stack, no correct output refused; every gap the benchmark found was closed in a runtime check. | An architecture judged by its diagrams. |
-
-## Is the governance worth it?
-
-An architecture is only an advantage if the same outputs come out of it with fewer scientific errors. The governance ablation ([method and full results](docs/governance-ablation.md)) takes ten outputs a reviewer would release and injects one known error at a time: a population the study did not enrol, a docking score cited for efficacy, 白附子 for 附子, a dose read ten times too high, a tampered or invented citation, a plan clause hiding a claim of cure, and five errors specific to TCM: one constituent's evidence carried to the whole formula, 制附子's carried to 生附子, a bench result placed at the concentrations patients reach, one trial counted twice, and an outcome nobody measured stated as absent ("no adverse reactions", 无毒). That gives 121 mutants in 26 classes. They run through the runtime's own gates with each part switched on or off.
-
-| Configuration | Errors released (95 % CI) | Correct outputs refused |
-|---|---:|---:|
-| no governance | 121/121 · 100 % (97–100 %) | 0/10 |
-| domain layer only | 57/121 · 47 % (38–56 %) | 0/10 |
-| kernel only | 7/121 · 6 % (3–11 %) | 0/10 |
-| **full stack** | **0/121 · 0 % (0–3 %)** | **0/10** |
-
-The layers are not redundant. Switching off one gate releases more errors:
-
-| Gate switched off | Further errors released | Which |
-|---|---:|---|
-| output gate | 42 | inverted directions, drift in the text from the structured claim, the ×10 dose, invented citations, misquoted passages |
-| ingest signature check | 10 | the ten tampered records, a 伤寒论 passage among them |
-| claim contract | 6 | one trial counted as two (twice), a near-name herb in the text, a bench result placed at human exposure, "no adverse reactions" and 无毒 over trials that measured neither |
-| release check | 1 | a borrowed direction |
-| licensing | 0 | nothing the others do not also catch |
-
-The benchmark found every gap it now refuses, in two rounds (19 → 10 → 0), and each was closed in a runtime check rather than in the benchmark: citations checked in every sentence, cardiovascular death kept apart from all-cause mortality, the subject of a Chinese association sentence read, mechanism sentences held to their records, 伤寒论 passages cited by record id and looked up, quotations located in the passage cited, and five TCM domain checks (CLM015–CLM019; the fifth keeps an unmeasured outcome unknown rather than negative). With no survivors left, this construction has stopped discriminating: it now guards against regression, and finding what the gates miss needs real drafts labelled by a reviewer.
-
-These numbers are for regression testing, with a stated construction; they are not field error rates. The authors of the gates also wrote the cases and the operators. CI refuses any regression against these numbers.
-
-## Deciding what to find out next
-
-The kernel decides what an agent may run and what a released claim may say. Between the two sits the decision an autonomous scientist makes most often: which analysis to run next, how far its result moves belief, and when enough is known. `psh.scientist.inquiry` makes these computations over commitments made in advance ([docs](docs/inquiry.md)):
-
-- The model proposes rival explanations, an explicit catch-all, and what each explanation predicts every analysis will show. The predictions are sealed before anything runs.
-- The kernel picks the analysis with the most expected information per unit of cost, and updates belief by the sealed predictions alone. It holds fixed any explanation whose claim kind the analysis's design cannot license: a docking run cannot move belief in efficacy.
-- The leader is accepted only after a replicated severe test against every live rival. A rival refuted by one outcome must have that refutation replicated too, against the prediction it seals for the replicate, and every replication that went the other way is reported. The conclusion is capped by the licensing table, not by the posterior. The trail replays to the same belief.
-
-We applied it to a pathway signal in 葛根芩连汤: is the signal the formula's activity, which proteins were assayed, or promiscuous chemistry? We tested it on three planted worlds whose answer is known:
-
-| World | True explanation | Verdict | Mechanism claims released | Network-pharmacology runs |
-|---|---|---|---:|---:|
-| selective | the formula's activity | accepted; a tentative mechanism hypothesis | 1 | 45 of 67 |
-| coverage | which proteins were assayed | accepted; a finding about the analysis | 0 | 14 of 67 |
-| promiscuous | promiscuous chemistry | accepted; a finding about the analysis | 0 | 45 of 67 |
-
-Before anything runs, the usual analysis (enrichment against the whole Reactome annotation) is worth 0.06 bits, because every explanation predicts it comes out enriched. The assayed background is worth 0.43 bits.
-
-Planted worlds show the mechanics. They are not evidence that the engine decides real questions well.
-
-In the Studio chat the agent runs the same engine through the core tool `research_inquiry` ([docs](docs/inquiry.md#in-the-studio-chat)). It can start from one of eight scaffolds of rival explanations for questions TCM research asks often: a pathway signal, formula against constituent, a combination, exposure, efficacy, a safety signal, a herb–drug interaction and target engagement. It can also bring rivals of its own. The runtime keeps each inquiry per project with its predictions sealed. Where a tool computes a test's result, the runtime classifies the outcome from the data. An outcome the agent reports must cite its evidence and is counted apart. The bar for acceptance can be raised, never lowered. The agent can ask for up to four analyses to run at once, chosen by what they tell together, and every conclusion says whether it holds when the sealed predictions are made less sure.
-
-## Key results: a case study on 葛根芩连汤
-
-The formula (葛根, 黄芩, 黄连, 甘草 as recorded in the *Shanghan Lun*) was analysed end to end with the governed `tcm.network-pharmacology` skill (not the limited seed-corpus skill) on public data: NPASS, CMAUP and LOTUS for composition; curated potency measurements and PubChem BioAssay for activity; Reactome and STRING for biology; Open Targets for the indication. The marker compounds of all four herbs (puerarin, baicalin, berberine, glycyrrhizic acid) were recovered in all three composition sources.
-
-**1 · The usual enrichment result is explained by assay coverage.** 1,792 constituents; 391 human proteins with a measured potency, 237 of them at ≤ 10 µM.
-
-| Background for pathway enrichment | Proteins | Pathways tested | Significant (BH + degree-matched null) |
-|---|---:|---:|---:|
-| Whole human Reactome annotation (the common practice) | 12,155 | 1,684 | **66** |
-| Proteins that were actually assayed (default) | 391 | 959 | **0** |
-
-All 12 carbonic-anhydrase-pathway proteins had been assayed, and 11 were hits. The pathways looked enriched because they had been tested, not because they had been hit. The assayed background has little power in turn: 61 % of assayed proteins are recorded as hits, because databases rarely record inactive results.
-
-**2 · With inactive results included, the signal is drug-metabolising enzymes.** PubChem BioAssay contributes 143,679 results on 1,029 human proteins (10,696 active, 132,983 inactive). On the 472 proteins tested against ≥ 20 constituents (51,304 tests, 6.5 % active), nine pathways pass (10,000 permutations, q = 0.008–0.026). Six are drug-metabolism pathways carried by cytochrome P450s (xenobiotics, EET/DHET and 16-20-HETE synthesis, maresin-like SPM biosynthesis, aspirin ADME, CYP2E1 reactions), five of which pass at every threshold (≥ 10, 20 and 50 constituents). They are driven by uniform Tox21 and qHTS panels: **CYP1A2** (136 of 205 constituents active), **CYP2C19** (91/204), **CYP2C9** (78/206), **CYP2D6** (75/204) and **CYP3A4** (70/224). This is a **herb–drug interaction signal**, not evidence for a mechanism of action. The nuclear-receptor transcription pathway also passes (22 receptors, 16.9 % of tests active): ESR1 activity is mostly agonist-mode (flavonoids and isoflavones, as expected of phytoestrogens), while the AR, PPARG and THRB actives come mostly from antagonist-mode reporter assays, which cytotoxicity and luciferase inhibition confound. Carbonic-anhydrase pathways pass at the lower thresholds but rest on small literature sets chosen for their actives (116 of 121 tests active), and they vanish at ≥ 50.
-
-*Corrected 2026-09-30:* earlier figures here mapped three quarters of PubChem's gene ids to UniProt accessions that no other source uses. That silently removed CYP3A4, among others, from the test ([review](BioScience-Harness/docs/REVIEW_2026-09-30_THIRD_PARTY_DATA.md), §7).
-
-**3 · The disease overlap depends on how the disease is defined.** Measured targets against type 2 diabetes genes (Open Targets 26.09):
-
-| Disease gene set | Overlap | Fold | p |
-|---|---:|---:|---:|
-| Human genetic association, score ≥ 0.5 (default) | 9 | 0.97 | 0.59 |
-| Literature co-mention, score ≥ 0.5 | 57 | 5.26 | 5.2 × 10⁻²⁶ |
-
-The literature-defined enrichment is circular, because compound–target data and text mining study the same well-known proteins. The pipeline therefore defaults to genetic evidence and warns whenever literature is chosen. Full methods, sensitivity analyses and limitations are in the [design spec](BioScience-Harness/docs/THIRD_PARTY_DB_CONNECTOR_SPEC.md).
-
-*Not regression-checked.* These figures come from runs on the downloaded files recorded in the design spec, outside CI. The real-data case for this formula in `.github/workflows/live-data.yml` (the research job's sixteen stages and nine exports, then `verify`) passed in `live-data` #16 and #17 (2026-10-19). That step checks exit codes, that the nine exports exist and are not empty, and that `verify` re-checks them against the snapshots (exit 0); it compares none of the figures above, so CI does not check them ([docs/validation.md](docs/validation.md)).
-
-## Evidence governance
-
-<p align="center">
-  <img src="docs/assets/licensing.svg" width="92%" alt="Matrix of study designs against claim kinds; the six predictive designs license only a mechanism hypothesis.">
-</p>
-
-The figure is drawn from `psh.workflow.compiler._SUPPORTS`, the table the kernel enforces ([generator](docs/assets/make_figures.py)). The same rule is applied three times:
-1. **At compile time.** A skill whose steps cannot license its declared claim kind is rejected (`EVIDENCE103`).
-2. **At the claim.** Each cited item must license the claim kind, weakest link first (`CLM005`).
-3. **At release.** A claim leaves only if every edge on its path exists in a verified snapshot. The strongest kind that path supports is recorded, together with the reason the claim stops there.
-
-An overclaim is *constructible* and refused with its own error code, because a system that cannot represent an overclaim cannot measure one either.
+[Quick start](#quick-start) · [Architecture](#architecture) · [Case study](#case-study) · [Evaluation](#evaluation) · [Citation](#citation) · [License](#license)
 
 ## Quick start
 
-No install, no configuration, no API key, no network:
+Run the offline demo from the repository root with Python 3.11 or later. It uses the bundled TCM corpus and requires no installation or API key.
 
 ```bash
-cd BioScience-Harness && python examples/run_skills.py
-# … 5/5 artifacts passed the publication gate
+python BioScience-Harness/examples/run_skills.py
 ```
 
-Install as libraries (Python ≥ 3.11). `[test]` is not optional: without `hypothesis`, PSH's property-based test modules are skipped or fail to collect.
+The four skills produce five artifacts. The expected last line is `5/5 artifacts passed the publication gate`. For the ambiguous name 姜, the demo returns both 生姜 and 干姜.
+
+[Installation](INSTALL.md) · [Usage guide](USAGE.md) · [Studio setup](studio/README.md)
+
+<details>
+<summary><strong>Install the libraries and run a Python example</strong></summary>
+
+Run these commands from the repository root. The `[test]` extra installs Hypothesis for the PSH test suite.
 
 ```bash
 pip install -e "PSH-Harness[test]"          # trusted kernel
@@ -193,199 +64,131 @@ print(artifact.composite_version_string)   # runtime · skill · sources · benc
 print(verdict.publishable, verdict.codes)
 ```
 
+</details>
+
 <details>
-<summary><b>Command line, the network-pharmacology pipeline, and tests</b></summary>
+<summary><strong>Command-line examples and tests</strong></summary>
+
+Run each example from the repository root after installation. Supply the required data files and optional dependencies for the pipeline you choose.
 
 ```bash
 # list and run skills
-python -m bioagent.cli skills --dir BioScience-Harness/skills/tcm
-python -m bioagent.cli skill normalize-tcm-entities --arg names=姜,白芍 --dir BioScience-Harness/skills/tcm
+python -m bioagent.cli skills \
+  --dir BioScience-Harness/skills/tcm
+python -m bioagent.cli skill normalize-tcm-entities --arg names=姜,白芍 \
+  --dir BioScience-Harness/skills/tcm
 
 # the 葛根芩连汤 case study (raw files from the providers' download pages)
-cd BioScience-Harness
-python scripts/build_source_snapshots.py gold --network --raw RAW --out SNAP --ledger SNAP/audit/snapshots.jsonl
-python scripts/fetch_opentargets.py MONDO_0005148 --raw RAW
-python scripts/build_source_snapshots.py opentargets --file RAW/opentargets_MONDO_0005148.json --out SNAP --ledger SNAP/audit/snapshots.jsonl
-python scripts/fetch_pubchem.py --composition SNAP/composition.json --raw RAW
-python scripts/build_source_snapshots.py pubchem --file RAW/pubchem_bioassay.json.gz --raw RAW --out SNAP --ledger SNAP/audit/snapshots.jsonl
-python scripts/run_network_pharmacology.py --snapshots SNAP --ledger SNAP/audit/snapshots.jsonl --out RUN
-python scripts/run_network_pharmacology.py ... --hits screening          # PubChem, inactives included
+python BioScience-Harness/scripts/build_source_snapshots.py gold --network \
+  --raw RAW \
+  --out SNAP \
+  --ledger SNAP/audit/snapshots.jsonl
+python BioScience-Harness/scripts/fetch_opentargets.py MONDO_0005148 \
+  --raw RAW
+python BioScience-Harness/scripts/build_source_snapshots.py opentargets \
+  --file RAW/opentargets_MONDO_0005148.json \
+  --out SNAP \
+  --ledger SNAP/audit/snapshots.jsonl
+python BioScience-Harness/scripts/fetch_pubchem.py --composition SNAP/composition.json \
+  --raw RAW
+python BioScience-Harness/scripts/build_source_snapshots.py pubchem \
+  --file RAW/pubchem_bioassay.json.gz \
+  --raw RAW \
+  --out SNAP \
+  --ledger SNAP/audit/snapshots.jsonl
+python BioScience-Harness/scripts/run_network_pharmacology.py --snapshots SNAP \
+  --ledger SNAP/audit/snapshots.jsonl --out RUN
+python BioScience-Harness/scripts/run_network_pharmacology.py --snapshots SNAP \
+  --ledger SNAP/audit/snapshots.jsonl \
+  --out RUN/screening \
+  --hits screening
 
 # the governance ablation, and the inquiry on worlds with a known answer
-python scripts/run_governance_ablation.py --out RUN/ablation              # docs/governance-ablation.md
-python scripts/run_inquiry.py --planted all --out RUN/inquiry              # docs/inquiry.md
+python BioScience-Harness/scripts/run_governance_ablation.py --out RUN/ablation
+python BioScience-Harness/scripts/run_inquiry.py --planted all --out RUN/inquiry
 
-# the four-arm comparison: an offline self-test; a real run needs --model (docs/comparison.md)
-python scripts/run_comparison.py selftest --out RUN/comparison-selftest
+# Offline comparison self-test (docs/comparison.md)
+python BioScience-Harness/scripts/run_comparison.py selftest --out RUN/comparison-selftest
 
 # the three end-to-end cases, and reviewing an MCP server before admitting it
-python scripts/run_end_to_end_cases.py --out RUN/cases                    # docs/end-to-end-cases.md
-python -m bioagent.mcp review DRAFT.yaml                                  # docs/mcp-transport.md
+python BioScience-Harness/scripts/run_end_to_end_cases.py --out RUN/cases
+python -m bioagent.mcp review DRAFT.yaml
 
 # RNA-seq from FASTQ to a differential-expression report (docs/analysis-pipelines.md)
-python -m bioagent.cli rnaseq --samples samples.csv --transcripts tx.fa --annotation genes.gtf --out results/
+python -m bioagent.cli rnaseq --samples samples.csv --transcripts tx.fa \
+  --annotation genes.gtf --out results/
 # ... or from a count matrix and a sample table (the count-matrix mode; it also runs in Studio's browser)
-python -m bioagent.cli rnaseq --counts counts.tsv --samples samples.tsv --out results/
-
-# tests: PSH's full suite; BioScience's unit tier (no data lake, no network)
-cd PSH-Harness        && PYTHONPATH=src python -m pytest -q
-cd BioScience-Harness && PYTHONPATH=src:../PSH-Harness/src python -m pytest -q -m unit
+python -m bioagent.cli rnaseq --counts counts.tsv --samples samples.tsv \
+  --out results/
 ```
 
-More in [INSTALL.md](INSTALL.md) and [USAGE.md](USAGE.md).
+Run each test suite in its own directory.
+
+```bash
+(cd PSH-Harness && PYTHONPATH=src python -m pytest -q)
+(cd BioScience-Harness && PYTHONPATH=src:../PSH-Harness/src python -m pytest -q -m unit)
+```
+
+</details>
+
+### Studio
+
+[Studio](studio/README.md) runs tools in the browser using Pyodide and WebAssembly. Connect the local Runner for larger inputs and native engines. Selecting [remote compute](studio/docs/REMOTE_COMPUTE.md) currently returns `remote_not_configured`.
+
+| Task | Browser support |
+|---|---|
+| [Network pharmacology](studio/docs/BROWSER_JOBS.md) | Build snapshots and run analyses from project files. |
+| [RNA-seq and single-cell](studio/docs/BROWSER_JOBS.md#31-rna-seq-and-single-cell-from-count-tables) | Start from count tables. Use the Runner for FASTQ, 10x HDF5 or `.h5ad`. |
+| [ADMET](studio/docs/BROWSER_JOBS.md#32-admet) | Build 22 endpoint models and predict from SMILES. Use the Runner for SDF or over 20,000 molecules. |
+| [Docking](studio/docs/BROWSER_JOBS.md#33-docking-from-prepared-structures) | Use prepared PDBQT structures. Prepare raw structures on the Runner. |
+
+<details>
+<summary><strong>Browser tests, hardware support and input limits</strong></summary>
+
+**Browser and Runner.** Studio CI compared browser outputs with CPython in run 120. The JavaScript and WebAssembly kernels for 7 sequence tools have 374 parity cases against the Python reference. The [compatibility matrix](studio/docs/compat/summary.md) records coverage. The [native pipeline tests](docs/analysis-pipelines.md#what-is-verified-where) use small CPU fixtures.
+
+**Hardware and network.** [WebGPU](studio/docs/BROWSER_COMPUTE.md) has only been tested with a software adapter. WebNN detects availability. Hardware GPU and NPU acceleration remain unverified. [Connector checks](studio/docs/compat/connectors.md) cover simulated requests and live upstream calls. Verification through the deployed gateway is pending.
+
+**Browser jobs.** The specifications in the table link to the fixtures, input limits and tolerances used for these comparisons.
+
+- **Network pharmacology.** The browser run imported 17 files (418 MB). Its five tables, provenance, limitations and report matched the native exports. The run manifest differed in the execution block. This check covered 370 measured human targets in a separate run from the case study below.
+- **Omics.** The reference jobs identified the same 90 genes and the same clusters and cell types. Numerical outputs use a tolerance. The comparison checks UMAP structure separately. Use the Runner above 6,000 cells, 66 million single-cell matrix entries or 10 million bulk counts.
+- **ADMET.** In the TDC comparison, 202 of 81,809 molecules were excluded from both runs because the browser could not standardize them exactly. Of 16,353 predictions, 36 differed by one unit in the last place.
+- **Docking.** On 3PTB, the browser and native runs reproduced the same rescored energies. The search comparison uses a tolerance of 0.10 kcal/mol for the absolute difference in median best scores across seeds 1–8.
+
 </details>
 
 ## Architecture
 
-An LLM should not be its own planner, executor, security policy, evidence judge and publication authority all at once. TCMScience therefore separates three planes (figure above):
+The [PSH kernel](PSH-Harness) checks the plan, routes calls through a single gateway and verifies outputs before release. [BioScience-Harness](BioScience-Harness) provides 117 public sources, 446 typed operations and 152 native tools. Each result points to a content-hashed data snapshot in the audit trail.
 
-- **Trusted kernel ([PSH-Harness](PSH-Harness)).** Labels data at entry, intersects every request with a policy lattice, compiles plans into typed and bounded programs, routes every model, tool and delegation call through one gateway, and quarantines output before release. Its audit is hash-chained.
-- **Scientific compiler ([PSH-Harness](PSH-Harness/docs/V6_SCIENTIFIC_COMPILER.md)).** In front of the kernel, not beside it: a research programme is typed and refused *before* it spends anything. An animal study cannot license a human efficacy claim, an analysis that does not depend on its protocol node is not preregistered, and a claim reaching beyond its source's population is an error with both populations named. 71 diagnostic codes, each with a remedy.
-- **Scientist plane ([psh.scientist](PSH-Harness/src/psh/scientist)).** Hypotheses, preregistered protocols and observations as content-hashed records; a world model of which explanations compete and which observations bore on which; and the inquiry engine, which chooses the next analysis by information gain over sealed predictions and decides when the project may stop.
-- **Capability plane ([BioScience-Harness](BioScience-Harness)).** 117 verified public sources with 446 typed operations, 152 native tools in 12 domains, a typed TCM layer (herbs, processing, formulas with 君臣佐使 roles, syndromes, classical passages, 十八反), and the source-snapshot layer. In the Studio chat the core tool `research_routes` maps each kind of research question to every source that answers part of it, step by step, with the kind of evidence each gives; it says which can run where the agent is, and which source covers one that cannot ([routes](studio/docs/ROUTES.md)). A route runs nothing: every call keeps its own approvals.
-- **Governance layer.** Skill manifests compiled into kernel programs, data contracts with validators, a registry with a content-hashed lockfile, and the benchmark harness.
-
-### Skills
-
-| Skill | What it refuses to do |
-|---|---|
-| `normalize-tcm-entities` | Choose for you when a name is ambiguous: 「姜」 may be 生姜 or 干姜, which are different drugs. |
-| `retrieve-tcm-evidence` | Pass judgement: an empty result is not "no effect", and unassessed bias stays `NOT_ASSESSED`. |
-| `analyze-tcm-network-pharmacology` | Conflate prediction with measurement: predicted and measured targets are separate keys, and it claims a mechanism *hypothesis* only. It is a limited seed-corpus network hypothesis analysis: no database coverage, no measured activity. |
-| `assess-tcm-safety` | Answer "safe": no record is not safety, and 十八反 is checked as a property of the pair. |
-| `tcm.network-pharmacology` | Report enrichment without its controls: it runs the case study above on ledger-verified snapshots and writes full provenance. |
-
-### Analysis pipelines
-
-One call takes your own data through a complete analysis, with every parameter, tool version and file digest recorded ([docs/analysis-pipelines.md](docs/analysis-pipelines.md)). The skills that wrap them are candidates: recorded but never released until a person promotes them.
-
-| Pipeline | What it refuses to do |
-|---|---|
-| `bioagent rnaseq` — FASTQ → QC → trimming → quantification → DESeq2 → report; or a count matrix → DESeq2 → report (`--counts`) | Report expression differences as a mechanism or an effect: human samples support an association, cells and animals a mechanism hypothesis. |
-| `bioagent scrna` — counts → QC → doublets → Harmony → Leiden → markers → annotation → PAGA / pseudotime → pseudobulk | Treat a marker-based label as a measurement or cells as replicates: labels and pseudotime are outputs, and conditions are compared on samples. |
-| `bioagent fold` — sequences → ESMFold / AlphaFold2 → pLDDT, DSSP, geometry → TM-score against a reference | Treat a prediction as a structure or send a sequence anywhere unasked: the model is an output with its confidence, and remote prediction needs `--allow-remote`. |
-| `bioagent dock` — receptor + ligands → prepared PDBQT → redocking check → Vina poses, scores, contacts | Report a score as an affinity, or rank poses from a setup that failed its redocking check: validation comes first, and without it no claim is made. |
-| `bioagent admet` — structures → descriptors, rules, alerts → 22 TDC-trained endpoints | Present a prediction as a measurement, or predict outside what a model has seen: every endpoint carries its held-out error and an applicability-domain flag. |
-
-### Connected implementations
-
-Established tools now run inside the governance, not beside it. Each one is reached through a reviewed binding that pins its version, its licence and what each failure means. None stands in for another when it is missing. The [three end-to-end cases](docs/end-to-end-cases.md) run them as chains: counts to pathway claims, literature to claims, and a compound to a hypothesis.
-
-| Implementation | What it refuses to do |
-|---|---|
-| MCP servers through the kernel, over stdio or HTTPS, on SDK 1.x and 2.x: `bioagent.mcp`, with BioMCP and the public DeepWiki server ([docs](docs/mcp-transport.md)) | Call a tool nobody reviewed, or one whose schema or description has changed since the review, or follow a redirect off the server's origin. Each tool is pinned by digest, and the isolated child receives only the server its component calls. |
-| Operation broker ([docs](docs/operation-governance.md)) | Let a governed skill reach a host it did not declare. Each external call is checked, run through the kernel and recorded, and a run with a refused or unrecorded call is not released (ART118). A protein sequence in a field its component declares, sent or returned, is research data; anything else in that field is refused. |
-| Implementation bindings and licences ([docs](docs/provider-bindings-and-licences.md)) | Run a function because a description names it, or read an unknown licence as permission. Upstream code runs only through a verified binding, and a commercial run needs a recorded licence for every code, model, data and service asset it uses. |
-| PyDESeq2, Scanpy, harmonypy, GSEApy and scVI, with R's DESeq2 as the reference ([docs](docs/omics-backends.md)) | Fall back silently. A selected backend that is missing is refused, and every result names the implementation and version that ran. scVI trains on one thread and its weights are digested, so a rerun can be checked against the first. |
-| PaperQA2 ([docs](docs/literature-evidence.md)), with the typing rules measured on 478 open-access abstracts ([accuracy](docs/evidence-typing-accuracy.md)) | Treat a model's summary as evidence, or guess a study design. Passages are located and typed by rule, a passage with no readable design is withheld, and synthesis is a candidate answer behind the model gate, from a provider or a model on this machine. |
-| ToolUniverse (opt-in, `BIOAGENT_TOOLUNIVERSE=1`), BioMCP, Open Targets ([docs](docs/tool-providers.md)) | Expose an unreviewed tool, count one paper reached twice as two sources, or let literature co-mention pass as genetic evidence. |
-| SciToolAgent's ToolsAgent, deployed from its repository ([docs](docs/compute-tasks.md#deployed)) | Read an error the service returns with HTTP 200 as a result, run a function nobody reviewed, or send a salt's SMILES split at its dot as two molecules. |
-| Boltz-2, Chai-1, ProteinMPNN, OpenMM, and long jobs ([docs](docs/compute-tasks.md)) | Approximate an engine that is not installed. Tasks are typed contracts whose adapters refuse with the reason; each engine has run here through its adapter, on a CPU, in an environment of its own. Long jobs are submitted, polled, collected and cancelled, each step recorded, and inside PSH's loop unfinished work is pending, never a result, and collected after a restart. |
-
-### Clinical decision support
-
-`bioagent clinic` turns a structured 四诊 record into a syndrome differentiation and a draft prescription for a licensed TCM practitioner to accept, modify or reject ([docs/tcm-clinic.md](docs/tcm-clinic.md)). It never prescribes.
-
-| Step | What it refuses to do |
-|---|---|
-| `bioagent clinic assess` — 四诊 → red flags → 辨证 → 处方草案 | Carry on past a red flag, draft for an emergency syndrome, or decide where the criteria are not met: it refers, or asks what would decide. |
-| `bioagent clinic sign` — the practitioner's decision | Sign anything itself, accept a draft over a stop issue, or pass a block issue without the practitioner's recorded reason. |
-
-### Data sources
-
-Every source has a card stating its licence and access path. Web access is on by default, but each new host is reached only after a person approves it, and a skill can narrow its sources but never widen them.
-
-| Source | Provides | Licence |
-|---|---|---|
-| NPASS 2.0 · CMAUP 2.0 | composition, measured activity | not stated: their sites publish no terms, so commercial use is refused |
-| LOTUS (frozen export) | composition | CC BY 4.0 |
-| BindingDB | measured binding | CC BY 3.0 (records from ChEMBL: CC BY-SA 3.0) |
-| PubChem BioAssay | screening results, inactives included | NCBI data policy |
-| STRING v12 | protein associations | CC BY 4.0 |
-| UniProt (reviewed human) | Swiss-Prot primary accessions, for mapping PubChem's gene ids | CC BY 4.0 |
-| Reactome | pathway membership | CC0 |
-| Open Targets 26.09 | target–disease associations | CC0 |
-
-Bulk files are acquired on the runner, never through the browser's query gateway. A partial download resumes only onto the same remote file (`If-Range` with a strong ETag or a Last-Modified date, and an exact `Content-Range`), or when a reviewed checksum will check the joined file; otherwise it starts again. Archives are read through before a file is kept (gzip, bzip2 and xz to the end, zip through every CRC). The runner's `/api/datasets` routes acquire registered datasets only, never a URL or a path. Object storage (R2) and ENA downloads by accession are not implemented. The live tier downloads through this transfer: in `live-data` #17 (2026-10-19) its 17 files came from their servers, 14 PASS against a reviewed checksum or size and 3 UNVERIFIED (no reviewed checksum or size), and a resume onto a partial file passed on Zenodo, STRING and bidd.group (one file each).
-
-### Studio: in the browser and on a local runner
-
-TCMScience provides browser-based access to its registered scientific capabilities ([Studio](studio/README.md)). Lightweight tools execute locally through Pyodide, WebAssembly, and selected WebGPU kernels. Resource-intensive pipelines require a configured local Runner or an authorized remote compute environment. No remote compute environment is deployed today: the compute setting `remote` answers `remote_not_configured` ([contract: designed, not deployed](studio/docs/REMOTE_COMPUTE.md)).
-
-| Capability | Status | What shows it |
-|---|---|---|
-| Python tools, governed skills and the clinic in the browser (Pyodide, CPU) | implemented, tested | CI's browser end-to-end specs, which fail in CI when Pyodide's CDN does not answer. Outputs were compared with native CPython for a named subset by a manual runtime check, and for every tool the browser runs by the browser sweep, which passed in Studio's CI on 2026-10-28 (`studio` #120; a difference passes only where it is declared, with its reason); neither commits a record ([matrix](studio/docs/compat/summary.md)). No record from the deployed site |
-| Exact JavaScript and WebAssembly SIMD kernels for 7 sequence tools | implemented, tested | 374 parity cases against the Python reference, in Studio's CI (`studio.yml`) |
-| WebGPU integer counts for 3 of those tools, and the ADMET applicability-domain search (Tanimoto) | implemented; tested on a software adapter only | never run on a hardware GPU, so its speed is unmeasured; used, when the scheduler expects it to be faster, on any adapter not identified as a software renderer (a physical one, or an unidentified one, which is never counted as a GPU). The ADMET domain search uses the GPU only where this device's own check measured a physical adapter exact and faster; on the software adapter available here it is exact and never counted as acceleration, so P3's physical-GPU acceptance stays open ([BROWSER_COMPUTE.md §6.1–6.2](studio/docs/BROWSER_COMPUTE.md)) |
-| WebNN | detection only | WebNN capability detection is available. Actual NPU acceleration is supported only for workloads with a verified execution provider and hardware-backed execution evidence; no workload has either today |
-| Public databases from the browser, through the site's bounded gateway | implemented, tested | every operation's request checked against a mock transport, and refused offline, by `connector_coverage.py --check`, a step of CI's `validation` job (passed in `ci` #317, 2026-10-19); and against its real upstream from a maintainer's run, dated; none verified through the deployed gateway ([coverage by level](studio/docs/compat/connectors.md)) |
-| Network pharmacology research jobs in the browser (no runner) | implemented, tested on a known answer and on the real 葛根芩连汤 files | `research.snapshot` and `research.run` run as browser jobs: the runner's Python in Pyodide job workers, the 17 raw files (418 MB) in the site's private storage. On the planted world a job worker writes the five tables byte for byte as native CPython does (headless Chromium, locally and in Studio's CI with Pyodide's pyarrow). A snapshot build from files mounted out of private storage, also as a `research.snapshot` job, gives the native snapshot ids, and a run that loses its worker resumes from its checkpoint: both pass in headless Chromium, locally and in Studio's CI with Pyodide's pyarrow (`studio` #88, 2026-10-19). The planted world has no STRING, disease, CMAUP or LOTUS layer, so the network topology is not exercised there. The real 葛根芩连汤 case as browser jobs, compared export by export with the native run, passed in `live-data` #18, #19 and #21 (runs 39251758718, 39258060948 and 39286930354, commits 43918ac, 53bdbb0 and 65fa6aa, 2026-10-19, headless Chromium on GitHub's runner, Pyodide 314.0.7 with its pyarrow 22.0.0): the 17 raw files imported into the site's private storage, `research.snapshot` and `research.run` succeeded as browser jobs, and every export was the native run's bytes on the same files (the five tables, `provenance.json`, `limitations.md`, `report.html`; `run_manifest.json` apart from its execution block). That run: 4 herbs, 1,792 constituents, 370 measured human targets, a 237-node, 624-edge STRING network, 959 Reactome pathways tested, none significant after BH (so no permutation null was drawn there; the planted world exercises it) ([BROWSER_JOBS.md](studio/docs/BROWSER_JOBS.md)). Runs of one day: it is repeated on every live-data run. The pinned seed skill stays a limited seed-corpus network hypothesis analysis |
-| RNA-seq from a count matrix and single-cell from count tables in the browser (no runner) | implemented, tested in headless Chromium (Pyodide 314.0.7) locally and in Studio's CI (`studio` #91, 2026-10-19) | `pipeline.rnaseq` (its count-matrix mode) and `pipeline.scrna` (count tables, built-in analysis and Harmony) run as browser jobs: the runner's Python with Pyodide's numpy and scipy, the inputs copied from the project's files and checked against their SHA-256. On the known-answer references `omics_counts_world` v1 (2,000 genes × 6 samples) and `sc_world` v1 (1,356 cells, 1,077 after QC), compared output by output with the native command on the same files (`science.mjs --mode omics`): identical bytes, or numbers within a stated tolerance (\|a − b\| ≤ 1e-6 + 1e-4·max + one unit in the sixth significant digit, without the 1e-6 term in the p-value columns since 2026-10-28; the largest difference 0.133 of it in `studio` #91, 0.139 under the stricter rule in a local run), or not compared, with the reason (the UMAP layout and five figures; the layout's structure is checked instead); the 90 genes called, each cell's cluster and cell type identical; the planted answers found on the browser's files. Locally the two jobs took 8.1 s and 9.5 s (the native commands 1.1 s and 5.3 s). A person's own run is compared with nothing: its limitations say so, and that a value near a threshold may differ. A FASTQ run, PyDESeq2, Scanpy, scVI, 10x HDF5 and `.h5ad` inputs, and inputs above 6,000 cells, a table above 66,000,000 cells × genes or a count matrix above 10,000,000 genes × samples (a browser worker's wasm32 memory holds about 4 GB; measured in whole runs in Pyodide 314.0.7 under Node, one run each, not in a browser tab: four tables of 1,356 cells × 33,000 genes took 1.9 GB, one table of 2,000 × 33,000 2.2 GB, 10 M counts 1.8–2.0 GB) are refused with the reason and need the runner ([BROWSER_JOBS.md §3.1](studio/docs/BROWSER_JOBS.md#31-rna-seq-and-single-cell-from-count-tables)) |
-| ADMET from structure in the browser (no runner) | implemented, tested in headless Chromium (Pyodide 314.0.7) locally, in Studio's CI (`studio` #95, 2026-10-20) and on the real TDC archive (`live-data` #24, 2026-10-20) | `admet.models` builds the 22 TDC endpoint models in this browser from the TDC ADMET group archive (fetched through the site's relay and held to its pinned SHA-256, or given as a project file, whose SHA-256 is compared with the pin) and keeps them in private storage — nothing trained is shipped — and `pipeline.admet` predicts from a CSV/TSV/`.smi` file or one SMILES. It is `bioagent.admet` itself: scikit-learn 1.8.0 in Pyodide, the chemistry in RDKit.js 2026.9.1 with exact ports (held to native RDKit on a 484-molecule parity fixture and NCI's first 4,999; a molecule it cannot standardise exactly is refused, named and left to the runner, never approximated), the applicability-domain search on the Tanimoto kernel. Compared with the native command (RDKit 2026.9.1, scikit-learn 1.8.0, one thread) on a known-answer archive (locally and in Studio's CI) and, locally, a synthetic one at the TDC sizes (`science.mjs --mode admet`): the domain files and `admet.tsv` the native run's bytes, the model cards the native ones apart from the model file's digest, the seconds and the chemistry's name, the raw model outputs and the domain search exact, and final predictions through `expit`/`10 **` within a named last-bit rule (52 of 16,120 test-set predictions by 1–2 units of float64). On the real TDC archive, compared the same way, it passed in `live-data` #24 (run 39386727431, commit 0882e95, 2026-10-20, headless Chromium on GitHub's runner; in CI the archive was given to the page as a project file, so a relayed download in a browser has not been run): the 22 model cards identical apart from their digests, the seconds and the chemistry's name, the 22 domain files identical bytes; 202 of the 81,809 molecules (0.25%) refused by the browser's chemistry and left out of the native build too; of 16,353 test-set predictions the raw model outputs and the domain search identical, 36 final ones (through `10 **` or `expit`) 1 unit apart in the last place of float64, the rest identical. Not run on a physical GPU, so P3's acceptance (a physical GPU, measured) stays open. An SDF or `.mol` file, more than 20,000 molecules, and the governed `predict-admet` skill need the runner ([BROWSER_JOBS.md §3.2](studio/docs/BROWSER_JOBS.md#32-admet)) |
-| Docking from prepared structures in the browser (no runner) | implemented, tested in headless Chromium (Pyodide 314.0.7) locally and in Studio's CI (`studio` #99, 2026-10-20) | `pipeline.dock` runs in a new prepared-input mode as a browser job: a rigid-receptor PDBQT, a ligand PDBQT (one ligand or several MODEL blocks) and a site (`center`+`size`, or a box around a `reference_ligand`, which is redocked to validate the setup), docked by AutoDock Vina 1.2.7 compiled to WebAssembly (vendored and pinned by SHA-256, built reproducibly from pinned inputs — two independent builds byte-identical), one Vina run per ligand in dedicated workers on the CPU; the plan, analysis and checks are `bioagent.docking.prepared` in Pyodide. Vina's `score()` and `optimize()` are bit-identical to the native `vina` 1.2.7 package on all 6 fixture ligands, but a seeded search is **not** bit-reproducible (native Vina itself moves when its maths library changes), so docking is held to a measured band over seeds 1–8 (per ligand \|median best browser − median best native\| ≤ 0.10 kcal/mol, the crystal redocking succeeding on at least as many seeds as natively), not to byte-for-byte equality. Compared with native Vina 1.2.7 end to end on the 3PTB fixture (`science.mjs --mode dock`): the plan (the box and the PDBQT texts) and every re-scored pose energy identical, `run_dock` byte-identical on the browser's own Vina results, the search inside the band (benzamidine redocks 1.14 Å in the browser, 1.92 Å natively; the browser job 54.9 s). Nothing in docking uses the GPU. Receptor and ligand preparation from raw PDB/SMILES inputs (Meeko, RDKit), interaction analysis and SDF poses stay on the runner as the next cycle (Milestone B, not done), and the governed `dock-ligands` skill needs the runner ([BROWSER_JOBS.md §3.3](studio/docs/BROWSER_JOBS.md#33-docking-from-prepared-structures)) |
-| Pipelines and native engines | implemented on the local runner; tested in CI's engine jobs, on CPU runners | the engine jobs in `ci.yml`, all passed in `ci` #317 (2026-10-19): the analysis pipelines with their command-line tools and R's DESeq2, docking with real Vina, OpenMM and ProteinMPNN, scVI. Their tests run each engine on a small reference or fixture: not every engine path, and no real data ([pipelines](docs/analysis-pipelines.md#what-is-verified-where), [validation](docs/validation.md#not-verified-here-and-why)) |
-| GPU jobs | implemented on the local runner; never run on a GPU in CI (every CI job is CPU-only) | a runner GPU is reported by its driver, never verified by a computation here |
-| Remote compute | planned: designed, not deployed | [studio/docs/REMOTE_COMPUTE.md](studio/docs/REMOTE_COMPUTE.md) |
-
-### Validation
-
-A capability is not counted as working because it is registered or because its unit tests
-pass. Each run records PASS, FAIL, BLOCKED, SKIPPED, UNVERIFIED or NOT_APPLICABLE per check,
-and a blocked or skipped live test is never counted as passed ([docs/validation.md](docs/validation.md)).
-
-```bash
-tcmstudio validate --out reports/                      # every capability through the dispatcher,
-                                                       # and twelve research scenarios
-bioagent validate data --out reports/ --live           # the real NPASS, CMAUP, LOTUS, STRING,
-                                                       # Reactome files: downloaded, verified, built
-bioagent validate benchmark --out reports/ --live      # 桂枝汤 and palpitations, twelve stages
-bioagent validate summary reports/                     # every report as one Markdown table
-```
-
-CI is set up to run the offline tier on every push and the live tiers on GitHub's runners
-(`.github/workflows/live-data.yml`). From `ci` #282 and `live-data` #11 (2026-10-11) until 2026-10-19
-no run was given a runner; jobs ran again from then: `ci` #317 passed every job a push runs, and
-`live-data` #16 and #17 succeeded, the 葛根芩连汤 research job included. A second such window followed
-from 2026-10-21 00:24 to 2026-10-23 01:31 UTC (`ci` #331–#338, `studio` #100–#107, the merge of
-browser docking among them); jobs have run since
-([docs/validation.md](docs/validation.md#not-verified-here-and-why)). What they established, and what they did not, against
-the plan's acceptance criteria: [docs/release-qualification-2026-10.md](docs/release-qualification-2026-10.md).
-Connectors have levels of their own (mock transport, live upstream, live through the deployed
-gateway), and browser parity has its own (kernel parity; Pyodide parity, by the manual runtime
-check, the browser sweep in Studio's CI and, for one skill, CI's end-to-end specs), each reported apart ([docs/validation.md](docs/validation.md)).
-
-## TCMScience Arena
-
-A read-only public evaluation site ([live](https://psknlr.github.io/TCMScience/arena/), [source](arena/web)). It **renders results and never computes a score**, so changing the site cannot change a result. It covers six tracks (entity, evidence, network pharmacology, safety, trial audit, end-to-end) scored on eight dimensions that are always shown decomposed. A run stopped by a hard gate stays visible on the experimental board. Benchmark cases and gold answers are not distributed with the code, and `scripts/check_leakage.py` verifies that none has leaked.
+[![Architecture showing governance rules, the PSH kernel and the tools behind the gateway](docs/assets/overview.svg)](docs/assets/overview.svg)
 
 <details>
-<summary><b>Monthly skill scout: it audits and ranks, it cannot promote</b></summary>
+<summary><strong>Compiler, research planning and data sources</strong></summary>
 
-```mermaid
-flowchart LR
-    SRC(["declared sources"]) -.->|"declared, not fetched"| SCOUT["monthly scout<br/><i>runs nothing</i>"]
-    TREES(["local skill trees<br/>skills/tcm · skills/candidates"]) --> SCOUT
-    SCOUT --> AUDIT["audit · 8 hard rejections"] --> SCORE["100-point review"] --> REPORT["candidate report<br/>the run's artifact"]
-    REPORT --> HUMAN{"human<br/>PromotionDecision"}
-    HUMAN -->|approve| STABLE["stable registry"] --> LOCK[("skills.lock.yaml<br/>content-hash pinned")]
-    HUMAN -.->|reject · defer| CAND["candidate registry"]
-    CAND -.-x|never auto-promoted| STABLE
-    SCOUT -.-x|never touches| SEASON["frozen benchmark Season"]
-```
+- The [scientific compiler](PSH-Harness/docs/V6_SCIENTIFIC_COMPILER.md) checks study design, preregistration, and population scope before execution. Its 71 diagnostics include suggested remedies.
+- [psh.scientist](PSH-Harness/src/psh/scientist) records hypotheses, protocols and observations. The inquiry engine compares explanations and chooses the next analysis.
+- The capability registry covers 117 verified public sources with 446 typed operations, 152 native tools in 12 domains, and TCM concepts including herb processing and formula roles. Studio's [research routes](studio/docs/ROUTES.md) list evidence types, available sources and alternatives. Each call requires its own permissions.
+- The governance layer compiles skill manifests into kernel programs, validates data contracts and pins reviewed versions in the registry. Skills, sources and benchmark seasons have independent versions.
 
-The monthly scout (`.github/workflows/monthly-skill-scout.yml`) audits and ranks the candidates in the local
-skill trees, at any depth. Fetching the sources declared in `registry/skill_sources.yaml` is not implemented: the
-report notes each one as declared, not fetched. The report is uploaded as the run's artifact, not opened as a pull
-request, and nothing reaches the stable registry without a person's `PromotionDecision`.
-
-Architecture decisions: [0001](docs/adr/0001-three-registry-separation.md) registry separation ·
-[0002](docs/adr/0002-independent-version-axes.md) independent version axes ·
-[0003](docs/adr/0003-skill-yaml-compilation-contract.md) `skill.yaml` as the compilation contract ·
-[0004](docs/adr/0004-arena-read-only-static-first.md) a read-only Arena.
 </details>
 
 <details>
-<summary><b>Repository layout</b></summary>
+<summary><strong>Evidence governance and the claim matrix</strong></summary>
+
+The [figure generator](docs/assets/make_figures.py) reads the kernel's `psh.workflow.compiler._SUPPORTS` table. A proposed claim may exceed the evidence. The checks below identify where and why it fails.
+
+[![Study designs and the claims they support. All six predictive designs support only a mechanism hypothesis.](docs/assets/licensing.svg)](docs/assets/licensing.svg)
+
+1. **At compile time.** A skill whose steps cannot license its declared claim kind is rejected (`EVIDENCE103`).
+2. **At the claim.** Each cited item must license the claim kind, weakest link first (`CLM005`).
+3. **At release.** A claim leaves only if every edge on its path exists in a verified snapshot. The strongest kind that path supports is recorded, together with the reason the claim stops there.
+
+</details>
+
+<details>
+<summary><strong>Repository layout</strong></summary>
 
 ```text
 TCMScience/
@@ -402,29 +205,232 @@ TCMScience/
 │   ├── skills/tcm/               skill.yaml + SKILL.md
 │   ├── benchmarks/ablation/      the committed ablation results CI checks against
 │   └── registry/                 lockfiles and release records
+├── studio/                       web workbench and local Runner
 ├── arena/web/                    the read-only evaluation site
 ├── site/                         this project's page
 └── docs/                         ADRs, figures and their generator
 ```
+
 </details>
 
-## What we do not claim
+### Scientific workflows
 
-TCMScience does **not** claim to be more capable than Biomni, ToolUniverse, DeepEvidence or BioMedAgent. It has fewer tools, and its own benchmark is not yet a validation. Nor does it claim that the ablation's rates hold for real agent output: they come from a stated construction.
+<details>
+<summary><strong>TCM skills and evidence checks</strong></summary>
 
-It does **not** claim general immunity to prompt injection, certification-grade de-identification, or a tamper-proof execution environment:
-- Components running in-process are not isolated, and the egress proxy governs only clients that honour it.
-- The bundled sandbox backend is a no-op, and says so.
-- The audit chain is tamper-*evident*, not tamper-proof.
+- `normalize-tcm-entities` returns all candidates for ambiguous terms.
+- `retrieve-tcm-evidence` keeps unassessed bias as `NOT_ASSESSED` and distinguishes missing records from negative findings.
+- `assess-tcm-safety` checks 十八反 at the herb-pair level. A missing record leaves safety unknown.
+- `analyze-tcm-network-pharmacology` uses a limited seed corpus. It separates predicted and measured targets and can report only a mechanism hypothesis.
+- `tcm.network-pharmacology` runs the case study with verified snapshots, statistical controls and full provenance.
 
-Real isolation needs a container runtime or an OS sandbox. Every analytic result above comes with its stated limitations, and a result that is not significant is not evidence of irrelevance.
+</details>
 
-Some connected implementations have not been run:
+<details>
+<summary><strong>Analysis pipelines and clinical decision support</strong></summary>
+
+The [analysis pipelines](docs/analysis-pipelines.md) record parameters, tool versions and input digests. Their skill wrappers require human promotion before release.
+
+- `bioagent rnaseq` accepts FASTQ or a count matrix and reports differential expression with the study design attached.
+- `bioagent scrna` performs quality control, clustering, annotation and pseudobulk analysis. Condition comparisons use samples as replicates.
+- `bioagent fold` records structure predictions and confidence. Remote prediction requires `--allow-remote`.
+- `bioagent dock` checks redocking before ranking poses. The scores are computational estimates.
+- `bioagent admet` reports each endpoint's held-out error and applicability domain.
+
+[Clinical decision support](docs/tcm-clinic.md) starts from a structured 四诊 record. `bioagent clinic assess` checks red flags before drafting a syndrome assessment and prescription for a licensed practitioner. `bioagent clinic sign` records the practitioner's decision. Stop conditions prevent acceptance, and blocking issues require a recorded reason.
+
+</details>
+
+<details>
+<summary><strong>Tool integrations, permissions and licensing</strong></summary>
+
+The [three end-to-end cases](docs/end-to-end-cases.md) connect counts to pathway claims, literature to claims, and a compound to a hypothesis.
+
+- [MCP transport](docs/mcp-transport.md) pins reviewed descriptions and schemas. The [operation broker](docs/operation-governance.md) checks each external call and records the result. Missing or refused calls block publication (`ART118`).
+- [Implementation bindings](docs/provider-bindings-and-licences.md) specify the reviewed code version and the license for each asset. This check is separate from the TCMScience project license.
+- [Omics backends](docs/omics-backends.md) include PyDESeq2, Scanpy, harmonypy, GSEApy and scVI. The report records which version ran. A missing backend stops the run.
+- [PaperQA2](docs/literature-evidence.md) links claims to passages with an identifiable study design. The [typing evaluation](docs/evidence-typing-accuracy.md) uses 478 open-access abstracts.
+- [Tool providers](docs/tool-providers.md) include BioMCP, Open Targets and opt-in ToolUniverse (`BIOAGENT_TOOLUNIVERSE=1`).
+- [ToolsAgent](docs/compute-tasks.md#deployed) calls use reviewed functions. [Compute tasks](docs/compute-tasks.md) track submission, polling, collection and cancellation for long jobs. Unfinished work stays pending after a restart.
+
+</details>
+
+<details>
+<summary><strong>Data sources, usage terms and downloads</strong></summary>
+
+Every source has a card stating its licence and access path. Web access is on by default, but each new host is reached only after a person approves it, and a skill can narrow its sources but never widen them.
+
+| Source | Provides | Licence |
+|---|---|---|
+| NPASS 2.0 · CMAUP 2.0 | composition, measured activity | not stated: their sites publish no terms, so commercial use is refused |
+| LOTUS (frozen export) | composition | CC BY 4.0 |
+| BindingDB | measured binding | CC BY 3.0 (records from ChEMBL: CC BY-SA 3.0) |
+| PubChem BioAssay | screening results, inactives included | NCBI data policy |
+| STRING v12 | protein associations | CC BY 4.0 |
+| UniProt (reviewed human) | Swiss-Prot primary accessions, for mapping PubChem's gene ids | CC BY 4.0 |
+| Reactome | pathway membership | CC0 |
+| Open Targets 26.09 | target–disease associations | CC0 |
+
+The Runner checks registered bulk downloads and verifies the archive before storing it. The October 2026 transfer test verified 14 of 17 files against a reviewed size or checksum, with three marked `UNVERIFIED`.
+
+</details>
+
+## Case study
+
+**How many pathways are enriched for 葛根芩连汤?**
+
+The `tcm.network-pharmacology` analysis identified 1,792 constituents. Of the 391 human proteins with a potency measurement, 237 met the ≤ 10 µM threshold. Changing the reference set changed how many Reactome pathways passed both the BH correction and a degree-matched null test.
+
+| Set (proteins) | Tested | Significant |
+|---|---:|---:|
+| All annotated (12,155) | 1,684 | **66** |
+| Assayed (391) | 959 | **0** |
+
+All 12 proteins in the carbonic anhydrase pathway had been assayed. Eleven were hits. Restricting the comparison to assayed proteins accounts for that coverage, but leaves little statistical power because 61% of those proteins were hits.
+
+Including inactive PubChem assays revealed a cytochrome P450 signal relevant to potential herb–drug interactions. Clinical efficacy remains untested by this analysis.
+
+These figures come from the [documented case study](BioScience-Harness/docs/THIRD_PARTY_DB_CONNECTOR_SPEC.md). [Continuous integration](docs/validation.md) checks the nine exports against the snapshots. It does not check the numerical results in this table.
+
+<details>
+<summary><strong>Data sources, sensitivity analyses and the mapping correction</strong></summary>
+
+The formula (葛根, 黄芩, 黄连, 甘草 as recorded in the *Shanghan Lun*) was analysed end to end with the governed `tcm.network-pharmacology` skill (not the limited seed-corpus skill) on public data: NPASS, CMAUP and LOTUS for composition; curated potency measurements and PubChem BioAssay for activity; Reactome and STRING for biology; Open Targets for the indication. The marker compounds of all four herbs (puerarin, baicalin, berberine, glycyrrhizic acid) were recovered in all three composition sources.
+
+**With inactive results included, the signal is drug-metabolising enzymes.** PubChem BioAssay contributes 143,679 results on 1,029 human proteins (10,696 active, 132,983 inactive). On the 472 proteins tested against ≥ 20 constituents (51,304 tests, 6.5 % active), nine pathways pass (10,000 permutations, q = 0.008–0.026).
+
+Six are drug-metabolism pathways carried by cytochrome P450s (xenobiotics, EET/DHET and 16-20-HETE synthesis, maresin-like SPM biosynthesis, aspirin ADME, CYP2E1 reactions), five of which pass at every threshold (≥ 10, 20 and 50 constituents). They are driven by uniform Tox21 and qHTS panels: **CYP1A2** (136 of 205 constituents active), **CYP2C19** (91/204), **CYP2C9** (78/206), **CYP2D6** (75/204) and **CYP3A4** (70/224). This is a **herb–drug interaction signal**, not evidence for a mechanism of action.
+
+The nuclear-receptor transcription pathway also passes (22 receptors, 16.9 % of tests active): ESR1 activity is mostly agonist-mode (flavonoids and isoflavones, as expected of phytoestrogens), while the AR, PPARG and THRB actives come mostly from antagonist-mode reporter assays, which cytotoxicity and luciferase inhibition confound. Carbonic-anhydrase pathways pass at the lower thresholds but rest on small literature sets chosen for their actives (116 of 121 tests active), and they vanish at ≥ 50.
+
+*Corrected 2026-09-30:* earlier figures here mapped three quarters of PubChem's gene ids to UniProt accessions that no other source uses. That silently removed CYP3A4, among others, from the test ([review](BioScience-Harness/docs/REVIEW_2026-09-30_THIRD_PARTY_DATA.md), §7).
+
+**The disease overlap depends on how the disease is defined.** Measured targets against type 2 diabetes genes (Open Targets 26.09):
+
+| Disease gene set | Overlap | Fold | p |
+|---|---:|---:|---:|
+| Human genetic association, score ≥ 0.5 (default) | 9 | 0.97 | 0.59 |
+| Literature co-mention, score ≥ 0.5 | 57 | 5.26 | 5.2 × 10⁻²⁶ |
+
+The literature-defined enrichment is circular, because compound–target data and text mining study the same well-known proteins. The pipeline therefore defaults to genetic evidence and warns whenever literature is chosen. Full methods, sensitivity analyses and limitations are in the [design spec](BioScience-Harness/docs/THIRD_PARTY_DB_CONNECTOR_SPEC.md).
+
+</details>
+
+## Evaluation
+
+### Is the governance worth it?
+
+The [ablation study](docs/governance-ablation.md) used ten valid outputs and introduced one error at a time to create 121 variants across 26 error classes. Each configuration evaluated the same set.
+
+| Checks | Errors released (95% CI) | Valid outputs blocked |
+|---|---:|---:|
+| none | 121/121 · 100 % (97–100 %) | 0/10 |
+| domain layer only | 57/121 · 47 % (38–56 %) | 0/10 |
+| kernel only | 7/121 · 6 % (3–11 %) | 0/10 |
+| **full stack** | **0/121 · 0 % (0–3 %)** | **0/10** |
+
+The gate authors designed these cases. The results measure regression performance on those cases. Estimating error rates in routine research requires independent review of real outputs.
+
+<details>
+<summary><strong>What changes when individual checks are disabled</strong></summary>
+
+| Gate switched off | Further errors released | Which |
+|---|---:|---|
+| output gate | 42 | inverted directions, drift in the text from the structured claim, the ×10 dose, invented citations, misquoted passages |
+| ingest signature check | 10 | the ten tampered records, a 伤寒论 passage among them |
+| claim contract | 6 | one trial counted as two (twice), a near-name herb in the text, a bench result placed at human exposure, "no adverse reactions" and 无毒 over trials that measured neither |
+| release check | 1 | a borrowed direction |
+| licensing | 0 | nothing the others do not also catch |
+
+Two rounds of fixes reduced the number of errors released from 19 to 10 and then to 0. The checks cover citation accuracy, population and outcome scope, and TCM-specific errors such as applying evidence for processed 附子 to the raw herb. Codes `CLM015–CLM019` include a check that keeps an unmeasured outcome unknown.
+
+</details>
+
+### Deciding what to find out next
+
+The [inquiry engine](docs/inquiry.md) selects the analysis with the most expected information per unit cost. In three simulations with known answers, it distinguished a formula's activity from assay coverage and nonspecific chemical activity. Its performance on real research questions is still unverified.
+
+<details>
+<summary><strong>Simulation results and how Studio compares explanations</strong></summary>
+
+| Simulated cause | Mechanism claims | Analyses run |
+|---|---:|---:|
+| Formula activity | 1 hypothesis | 45/67 |
+| Assay coverage | 0 | 14/67 |
+| Nonspecific activity | 0 | 45/67 |
+
+With all Reactome proteins as the background, every explanation predicted enrichment. This test carried 0.06 bits of expected information, compared with 0.43 bits for the assayed background.
+
+- The model proposes rival explanations, an explicit catch-all, and what each explanation predicts every analysis will show. The predictions are sealed before anything runs.
+- The kernel picks the analysis with the most expected information per unit of cost, and updates belief by the sealed predictions alone. It holds fixed any explanation whose claim kind the analysis's design cannot license: a docking run cannot move belief in efficacy.
+- The leader is accepted only after a replicated severe test against every live rival. A rival refuted by one outcome must have that refutation replicated too, against the prediction it seals for the replicate, and every replication that went the other way is reported. The conclusion is capped by the licensing table, not by the posterior. The trail replays to the same belief.
+
+In the Studio chat the agent runs the same engine through the core tool `research_inquiry` ([docs](docs/inquiry.md#in-the-studio-chat)). It can start from one of eight scaffolds of rival explanations for questions TCM research asks often: a pathway signal, formula against constituent, a combination, exposure, efficacy, a safety signal, a herb–drug interaction and target engagement.
+
+It can also bring rivals of its own. The runtime keeps each inquiry per project with its predictions sealed. Where a tool computes a test's result, the runtime classifies the outcome from the data. An outcome the agent reports must cite its evidence and is counted apart. The bar for acceptance can be raised, never lowered. The agent can ask for up to four analyses to run at once, chosen by what they tell together, and every conclusion says whether it holds when the sealed predictions are made less sure.
+
+</details>
+
+### TCMScience Arena
+
+The [public Arena](https://psknlr.github.io/TCMScience/arena/) shows demonstration runs across six tracks and eight scoring dimensions. The [site](arena/web) displays precomputed scores. The benchmark cases and reference answers are withheld. Independent benchmarking is pending.
+
+<details>
+<summary><strong>Monthly skill review and promotion</strong></summary>
+
+```mermaid
+flowchart TD
+    T["Local skill directories"] --> A["Audit and score candidates"]
+    A --> R["Upload candidate report"]
+    R --> H{"Human review"}
+    H -->|Approve| S["Update stable registry"]
+    S --> L["Pin content hashes"]
+    H -->|Defer or reject| C["Keep as candidate"]
+```
+
+The monthly scout checks local files against eight rejection rules and scores candidates out of 100. It records declared external sources without fetching them. Promotion requires a signed `PromotionDecision`. The benchmark season stays frozen.
+
+Architecture decisions: [0001](docs/adr/0001-three-registry-separation.md) registry separation ·
+[0002](docs/adr/0002-independent-version-axes.md) independent version axes ·
+[0003](docs/adr/0003-skill-yaml-compilation-contract.md) `skill.yaml` as the compilation contract ·
+[0004](docs/adr/0004-arena-read-only-static-first.md) a read-only Arena.
+
+</details>
+
+<details>
+<summary><strong>Related work and comparison protocol</strong></summary>
+
+[ToolUniverse](https://github.com/mims-harvard/ToolUniverse) covers a broad range of tools and datasets. [Biomni](https://doi.org/10.1126/science.adz4351) combines retrieval, planning and code execution. [DeepEvidence](https://doi.org/10.1038/s42256-026-01266-0) explores evidence graphs, [BioMedAgent](https://doi.org/10.1038/s41551-026-01634-6) evaluates data analysis tasks and [BioDiscoveryAgent](https://proceedings.iclr.cc/paper_files/paper/2025/hash/4252dc94531833029000f85dc5fac792-Abstract-Conference.html) studies closed-loop experimental design.
+
+[BiomniBench](https://doi.org/10.64898/2026.05.12.724604) motivates comparing research workflows while holding the model, tools and tasks fixed. TCMScience's [comparison protocol](docs/comparison.md) specifies matched budgets, blinded review and independent scoring units. Results from a model run are still pending.
+
+</details>
+
+## Validation and limitations
+
+[Validation reports](docs/validation.md) distinguish passed, failed, blocked, skipped, unverified and inapplicable checks. The [October 2026 qualification report](docs/release-qualification-2026-10.md) lists the evidence for each acceptance criterion. [Outstanding checks](docs/validation.md#not-verified-here-and-why) include tests that depend on the execution environment.
+
+**Isolation.** In-process components share an execution environment. The bundled sandbox backend is a placeholder. Use a container or OS sandbox for isolation. The egress proxy covers cooperating clients, and the audit chain can detect tampering. General protection against prompt injection and certified de-identification are outside the verified scope.
+
+<details>
+<summary><strong>Validation commands and test environments</strong></summary>
+
+```bash
+tcmstudio validate --out reports/
+bioagent validate data --out reports/ --live
+bioagent validate benchmark --out reports/ --live
+bioagent validate summary reports/
+```
+
 - Boltz-2, Chai-1, ProteinMPNN and OpenMM have run on a CPU with one small complex or protein each, which shows the adapters read what these versions write; it validates none of the models. Local ESMFold has not run (its 8.4 GB of weights exceeded the memory here), nor has anything on a GPU or in a container.
 - PaperQA2's synthesis has run with a small model on this machine (Qwen2.5-1.5B through llama.cpp), not with a provider's model: there is no API key here.
 - The MCP transport has reached a remote server over HTTPS (DeepWiki) in process, but not from PSH's isolated child through the kernel's egress proxy.
 
+</details>
+
 ## Citation
+
+*Paper in preparation.*
 
 ```bibtex
 @software{kang2026tcmscience,
@@ -436,14 +442,8 @@ Some connected implementations have not been run:
 }
 ```
 
-<div align="center">
-<sub>
+## License
 
-**Licensing.** [TCMScience Noncommercial License 1.0](LICENSE.md) covers first-party Studio, project website, and public Arena material. [PSH-Harness](PSH-Harness/LICENSE) and [BioScience-Harness](BioScience-Harness/LICENSE) are MIT-licensed. Commercial use of covered material requires prior written permission. Earlier grants and third-party terms continue to apply.<br>
+Studio, the project website and public Arena materials are covered by the [TCMScience Noncommercial License 1.0](LICENSE.md) to the extent specified there. **Commercial use of covered material requires prior written permission.**
 
-
-
-**从经典知识到可验证证据。** *From classical knowledge to testable evidence.*
-
-</sub>
-</div>
+[PSH-Harness](PSH-Harness/LICENSE) and [BioScience-Harness](BioScience-Harness/LICENSE) use the MIT License. Earlier grants and third-party terms continue to apply.
