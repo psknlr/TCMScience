@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "TCMScience Studio: the web workbench served at https://science.impf.ai. The web app has no runtime dependencies; these are for tests only.",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE.md",
   "engines": {
     "node": ">=20"
   },

@@ -24,6 +24,10 @@ TCMScience 通过浏览器提供对已登记科学能力的访问。轻量工具
 架构、接口与设计规范：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/CONTRACTS.md](docs/CONTRACTS.md) ·
 [docs/DESIGN.md](docs/DESIGN.md)。
 
+## 使用许可
+
+Studio 与本机 Runner 的项目自有材料适用 [TCMScience 非商用协议 1.0](LICENSE.md)，商用须事先取得书面授权。两个研究组件及第三方材料适用各自的许可。
+
 ## 三种用法
 
 | | 怎么开始 | 模型 | 工具在哪里运行 | 需要安装 |

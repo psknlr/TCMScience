@@ -7,7 +7,7 @@ name = "tcmstudio"
 version = "0.1.0"
 description = "TCMScience Studio: the shared tool catalog and dispatcher (pure Python, also runs in Pyodide) and the local runner."
 requires-python = ">=3.11"
-license = {text = "MIT"}
+license = {file = "LICENSE.md"}
 # The runner and the in-browser runtime import the same code. Nothing beyond the two
 # TCMScience packages is required at run time; everything else is the standard library.
 dependencies = ["bioagent>=0.2.7", "psh>=0.6.0"]
