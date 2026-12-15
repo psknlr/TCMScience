@@ -4,9 +4,9 @@
 
 **The first governed autonomous research agent for Traditional Chinese Medicine**
 
-**Yanlan&nbsp;Kang**<sup>1,†</sup> · **Ruiqi&nbsp;Liu**<sup>2,†</sup> · **Shuai&nbsp;Xu**<sup>3,\*</sup> · **Xukun&nbsp;Zhang**<sup>4,\*</sup> · [**William&nbsp;Cheng-Chung&nbsp;Chu**](https://www.sciopen.com/scholar/info?id=1952658822209773569)<sup>5,\*</sup>
+**Yanlan&nbsp;Kang**<sup>1,†</sup> &emsp; **Ruiqi&nbsp;Liu**<sup>2,†</sup> &emsp; **Shuai&nbsp;Xu**<sup>3,\*</sup> &emsp; **Xukun&nbsp;Zhang**<sup>4,\*</sup> &emsp; [**William&nbsp;Cheng-&#8288;Chung&nbsp;Chu**](https://www.sciopen.com/scholar/info?id=1952658822209773569)<sup>5,\*</sup>
 
-[**Project page**](https://psknlr.github.io/TCMScience/) · [**Studio**](studio/README.md) · [**Arena**](https://psknlr.github.io/TCMScience/arena/) · [**简体中文**](README.zh-CN.md)
+[**Project**](https://psknlr.github.io/TCMScience/) · [**Studio**](studio/README.md) · [**Arena**](https://psknlr.github.io/TCMScience/arena/) · [**中文**](README.zh-CN.md)
 
 [![CI](https://github.com/psknlr/TCMScience/actions/workflows/ci.yml/badge.svg)](https://github.com/psknlr/TCMScience/actions/workflows/ci.yml)
 [![Licensing](https://img.shields.io/badge/licensing-MIT%20%2B%20Noncommercial-2d4a7a.svg)](LICENSE.md)
@@ -260,16 +260,16 @@ The [three end-to-end cases](docs/end-to-end-cases.md) connect counts to pathway
 
 Every source has a card stating its licence and access path. Web access is on by default, but each new host is reached only after a person approves it, and a skill can narrow its sources but never widen them.
 
-| Source | Provides | Licence |
-|---|---|---|
-| NPASS 2.0 · CMAUP 2.0 | composition, measured activity | not stated: their sites publish no terms, so commercial use is refused |
-| LOTUS (frozen export) | composition | CC BY 4.0 |
-| BindingDB | measured binding | CC BY 3.0 (records from ChEMBL: CC BY-SA 3.0) |
-| PubChem BioAssay | screening results, inactives included | NCBI data policy |
-| STRING v12 | protein associations | CC BY 4.0 |
-| UniProt (reviewed human) | Swiss-Prot primary accessions, for mapping PubChem's gene ids | CC BY 4.0 |
-| Reactome | pathway membership | CC0 |
-| Open Targets 26.09 | target–disease associations | CC0 |
+| Source | Data and terms |
+|---|---|
+| NPASS 2.0 · CMAUP 2.0 | Composition and measured activity. Terms unstated, so the runtime blocks commercial use. |
+| LOTUS (frozen export) | Composition · CC BY 4.0 |
+| BindingDB | Measured binding · CC BY 3.0, with CC BY-SA 3.0 for records from ChEMBL |
+| PubChem BioAssay | Screening results including inactive results · NCBI data policy |
+| STRING v12 | Protein associations · CC BY 4.0 |
+| UniProt (reviewed human) | Swiss-Prot primary accessions for mapping PubChem gene IDs · CC BY 4.0 |
+| Reactome | Pathway membership · CC0 |
+| Open Targets 26.09 | Target–disease associations · CC0 |
 
 The Runner checks registered bulk downloads and verifies the archive before storing it. The October 2026 transfer test verified 14 of 17 files against a reviewed size or checksum, with three marked `UNVERIFIED`.
 
@@ -307,10 +307,10 @@ The nuclear-receptor transcription pathway also passes (22 receptors, 16.9 % of 
 
 **The disease overlap depends on how the disease is defined.** Measured targets against type 2 diabetes genes (Open Targets 26.09):
 
-| Disease gene set | Overlap | Fold | p |
-|---|---:|---:|---:|
-| Human genetic association, score ≥ 0.5 (default) | 9 | 0.97 | 0.59 |
-| Literature co-mention, score ≥ 0.5 | 57 | 5.26 | 5.2 × 10⁻²⁶ |
+| Gene set (score ≥ 0.5) | Hits (fold) | p |
+|---|---:|---:|
+| Human genetics | 9 (0.97×) | 0.59 |
+| Literature co-mention | 57 (5.26×) | 5.2 × 10⁻²⁶ |
 
 The literature-defined enrichment is circular, because compound–target data and text mining study the same well-known proteins. The pipeline therefore defaults to genetic evidence and warns whenever literature is chosen. Full methods, sensitivity analyses and limitations are in the [design spec](BioScience-Harness/docs/THIRD_PARTY_DB_CONNECTOR_SPEC.md).
 
@@ -334,11 +334,11 @@ The gate authors designed these cases. The results measure regression performanc
 <details>
 <summary><strong>What changes when individual checks are disabled</strong></summary>
 
-| Gate switched off | Further errors released | Which |
+| Gate off | Extra errors | Examples |
 |---|---:|---|
-| output gate | 42 | inverted directions, drift in the text from the structured claim, the ×10 dose, invented citations, misquoted passages |
-| ingest signature check | 10 | the ten tampered records, a 伤寒论 passage among them |
-| claim contract | 6 | one trial counted as two (twice), a near-name herb in the text, a bench result placed at human exposure, "no adverse reactions" and 无毒 over trials that measured neither |
+| output | 42 | reversed signs, text drift, tenfold dose errors, false citations and quotes |
+| signature | 10 | altered records, including a 伤寒论 passage |
+| claim rules | 6 | double-counted trials, look-alike herb names, lab results applied to humans, safety claims with no data |
 | release check | 1 | a borrowed direction |
 | licensing | 0 | nothing the others do not also catch |
 
@@ -353,13 +353,13 @@ The [inquiry engine](docs/inquiry.md) selects the analysis with the most expecte
 <details>
 <summary><strong>Simulation results and how Studio compares explanations</strong></summary>
 
-| Simulated cause | Mechanism claims | Analyses run |
+| Cause | Claims | Runs |
 |---|---:|---:|
 | Formula activity | 1 hypothesis | 45/67 |
 | Assay coverage | 0 | 14/67 |
-| Nonspecific activity | 0 | 45/67 |
+| Low selectivity | 0 | 45/67 |
 
-With all Reactome proteins as the background, every explanation predicted enrichment. This test carried 0.06 bits of expected information, compared with 0.43 bits for the assayed background.
+The table counts mechanism claims and network pharmacology runs. With all Reactome proteins as the background, every explanation predicted enrichment. This test carried 0.06 bits of expected information, compared with 0.43 bits for the assayed background.
 
 - The model proposes rival explanations, an explicit catch-all, and what each explanation predicts every analysis will show. The predictions are sealed before anything runs.
 - The kernel picks the analysis with the most expected information per unit of cost, and updates belief by the sealed predictions alone. It holds fixed any explanation whose claim kind the analysis's design cannot license: a docking run cannot move belief in efficacy.

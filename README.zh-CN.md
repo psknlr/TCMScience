@@ -4,9 +4,10 @@
 
 **全球首个面向中医药与生物医学科学发现的受治理自主科研智能体**
 
-**康砚澜**<sup>1,†</sup> · **刘瑞琦**<sup>2,†</sup> · **许帅**<sup>3,\*</sup> · **张绪坤**<sup>4,\*</sup> · [**朱正忠**](https://www.sciopen.com/scholar/info?id=1952658822209773569)<sup>5,\*</sup>
+**康砚澜**<sup>1,†</sup> &emsp; **刘瑞琦**<sup>2,†</sup><br>
+**许帅**<sup>3,\*</sup> &emsp; **张绪坤**<sup>4,\*</sup> &emsp; [**朱正忠**](https://www.sciopen.com/scholar/info?id=1952658822209773569)<sup>5,\*</sup>
 
-[**项目主页**](https://psknlr.github.io/TCMScience/) · [**Studio 工作台**](studio/README.md) · [**Arena 评测**](https://psknlr.github.io/TCMScience/arena/) · [**English**](README.md)
+[**项目主页**](https://psknlr.github.io/TCMScience/) · [**Studio**](studio/README.md) · [**Arena**](https://psknlr.github.io/TCMScience/arena/) · [**English**](README.md)
 
 [![CI](https://github.com/psknlr/TCMScience/actions/workflows/ci.yml/badge.svg)](https://github.com/psknlr/TCMScience/actions/workflows/ci.yml)
 [![Licensing](https://img.shields.io/badge/licensing-MIT%20%2B%20Noncommercial-2d4a7a.svg)](LICENSE.md)
@@ -260,16 +261,16 @@ TCMScience/
 
 每个数据源都有一张卡片，写明许可和访问方式。联网默认开启，但每个新主机都要经人工批准后才会访问；Skill 只能缩小自己可用的数据源，不能扩大。
 
-| 数据源 | 提供 | 许可 |
-|---|---|---|
-| NPASS 2.0 · CMAUP 2.0 | 组成、实测活性 | 未声明：网站未发布任何条款，因此拒绝商业用途 |
-| LOTUS（冻结导出） | 组成 | CC BY 4.0 |
-| BindingDB | 实测结合 | CC BY 3.0（来自 ChEMBL 的记录：CC BY-SA 3.0） |
-| PubChem BioAssay | 筛选结果，含阴性 | NCBI 数据政策 |
-| STRING v12 | 蛋白关联 | CC BY 4.0 |
-| UniProt（人类，已审阅） | Swiss-Prot 主号，用于映射 PubChem 的基因号 | CC BY 4.0 |
-| Reactome | 通路成员 | CC0 |
-| Open Targets 26.09 | 靶点—疾病关联 | CC0 |
+| 数据源 | 数据与许可 |
+|---|---|
+| NPASS 2.0 · CMAUP 2.0 | 组成、实测活性。未声明许可，系统会拒绝商业用途。 |
+| LOTUS（冻结导出） | 组成 · CC BY 4.0 |
+| BindingDB | 实测结合 · CC BY 3.0，来自 ChEMBL 的记录适用 CC BY-SA 3.0 |
+| PubChem BioAssay | 筛选结果，含阴性结果 · NCBI 数据政策 |
+| STRING v12 | 蛋白关联 · CC BY 4.0 |
+| UniProt（人类，已审阅） | 用于映射 PubChem 基因号的 Swiss-Prot 主号 · CC BY 4.0 |
+| Reactome | 通路成员 · CC0 |
+| Open Targets 26.09 | 靶点与疾病关联 · CC0 |
 
 Runner 获取已登记的大文件，保留文件前会校验压缩包。2026 年 10 月的传输测试中，17 个文件有 14 个通过已审核的大小或校验和核对，另有 3 个标记为 `UNVERIFIED`。
 
@@ -307,10 +308,10 @@ Runner 获取已登记的大文件，保留文件前会校验压缩包。2026 �
 
 **与疾病的重叠取决于「疾病基因」怎么定义。** 实测靶点与 2 型糖尿病基因（Open Targets 26.09）：
 
-| 疾病基因集 | 重叠 | 倍数 | p |
-|---|---:|---:|---:|
-| 人类遗传关联，分数 ≥ 0.5（默认） | 9 | 0.97 | 0.59 |
-| 文献共现，分数 ≥ 0.5 | 57 | 5.26 | 5.2 × 10⁻²⁶ |
+| 基因集（分数 ≥ 0.5） | 重叠数（倍数） | p |
+|---|---:|---:|
+| 人类遗传关联 | 9（0.97 倍） | 0.59 |
+| 文献共现 | 57（5.26 倍） | 5.2 × 10⁻²⁶ |
 
 用文献定义得到的富集是循环论证：成分—靶点数据和文本挖掘研究的是同一批热门蛋白。所以流程默认使用遗传证据，选用文献时会给出警告。完整方法、敏感性分析与局限见[设计规范](BioScience-Harness/docs/THIRD_PARTY_DB_CONNECTOR_SPEC.md)。
 
